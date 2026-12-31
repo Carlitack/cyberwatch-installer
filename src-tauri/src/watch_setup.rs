@@ -319,7 +319,7 @@ pub async fn prepare_watch(
                     lockdown.pair(
                         phone_pairing.host_id,
                         phone_pairing.system_buid,
-                        Some("WatchBridge"),
+                        Some("CYBER WATCH"),
                     ),
                 )
                 .await;

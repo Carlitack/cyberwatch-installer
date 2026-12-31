@@ -60,7 +60,7 @@ pub fn export_logs(app: AppHandle, destination: String) -> Result<ExportReport, 
 
     let mut out = String::new();
     out.push_str(&format!(
-        "# WatchBridge logs\n# exported: {}\n# version: {}\n# os: {}\n",
+        "# CYBER WATCH Installateur logs\n# exported: {}\n# version: {}\n# os: {}\n",
         chrono::Utc::now().to_rfc3339(),
         app.package_info().version,
         std::env::consts::OS,

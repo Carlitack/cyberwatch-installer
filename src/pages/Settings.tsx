@@ -47,7 +47,7 @@ export const Settings = ({
   const exportLogs = async () => {
     try {
       const destination = await save({
-        defaultPath: `watchbridge-logs-${new Date().toISOString().slice(0, 10)}.log`,
+        defaultPath: `cyberwatch-installateur-${new Date().toISOString().slice(0, 10)}.log`,
         filters: [{ name: "Log", extensions: ["log", "txt"] }],
       });
       if (!destination) return;

@@ -541,6 +541,17 @@ impl CertificateIdentity {
 
 /// Storage key of the signing private key for an Apple ID. Callers pass the
 /// email in the same (lowercase) form used to build the sideloader.
+/// Vrai si ces octets sont une clé que `retrieve_private_key` saura relire.
+pub fn is_private_key(der: &[u8]) -> bool {
+    RsaPrivateKey::from_pkcs8_der(der).is_ok()
+}
+
+/// Une clé neuve, au format enregistré par `retrieve_private_key`.
+pub fn new_private_key() -> Result<Vec<u8>, Report> {
+    let key = RsaPrivateKey::new(&mut rand::thread_rng(), 2048)?;
+    Ok(key.to_pkcs8_der()?.as_bytes().to_vec())
+}
+
 pub fn private_key_storage_key(apple_email: &str) -> String {
     let mut hasher = Sha256::new();
     hasher.update(apple_email.as_bytes());

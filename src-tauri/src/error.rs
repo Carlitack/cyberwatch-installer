@@ -88,6 +88,11 @@ impl From<Report> for AppError {
                         // agreement has not been accepted, or the account is being
                         // throttled after repeated attempts.
                         -22411 => return AppError::Auth("err.apple_token_unavailable".into()),
+                        // The address or the password really is wrong.
+                        -20101 | -22406 => return AppError::Auth("err.wrong_password".into()),
+                        // Apple says "entered incorrectly", but it refused before looking at the
+                        // password: it no longer accepts the way this program introduces itself.
+                        -20970 | -29004 => return AppError::Auth("err.program_refused".into()),
                         _ => {
                             return AppError::Auth(report_str);
                         }
@@ -134,5 +139,33 @@ impl From<Report> for AppError {
         }
 
         AppError::Misc(report_str)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn message(code: i64) -> String {
+        let report: Report = rootcause::report!(SideloadError::AuthWithMessage(
+            code,
+            "Your account information was entered incorrectly.".into()
+        ))
+        .context("Failed to log in to Apple ID")
+        .into();
+        match AppError::from(report) {
+            AppError::Auth(message) => message,
+            other => panic!("{other:?}"),
+        }
+    }
+
+    #[test]
+    fn a_refused_program_is_not_called_a_wrong_password() {
+        assert_eq!(message(-20970), "err.program_refused");
+        assert_eq!(message(-29004), "err.program_refused");
+        assert_eq!(message(-20101), "err.wrong_password");
+        assert_eq!(message(-22406), "err.wrong_password");
+        // Anything else keeps Apple's own words and code.
+        assert!(message(-1).contains("-1"));
     }
 }

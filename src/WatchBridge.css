@@ -1,112 +1,114 @@
-:root { color: #153d36; background: #f2f5f1; --glass-surface: #fff; --glass-surface-alt: #edf2ed; --glass-border: #dce5dc; --glass-highlight: #246756; --text-muted: #64766d; --accent-primary: #246756; --accent-secondary: #1d5849; --success: #246756; --danger: #ab3535; }
-body { background: #f2f5f1; }
-.wb-app { min-height: 100vh; background: #f2f5f1; font-size: 14px; }
+:root { color: #1d1d1f; background: #f5f5f7; --glass-surface: #fff; --glass-surface-alt: #f5f5f7; --glass-border: #d2d2d7; --glass-highlight: #0071e3; --text-muted: #6e6e73; --accent-primary: #0071e3; --accent-secondary: #0062c4; --success: #0071e3; --danger: #ab3535; }
+body { background: #f5f5f7; }
+.wb-app { min-height: 100vh; background: #f5f5f7; font-size: 14px; }
 .wb-app p { line-height: 1.7; }
-.wb-header { background: #123f36; color: #eff8ed; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 22px 36px; }
+.wb-header { background: #ffffffcc; backdrop-filter: blur(20px); border-bottom: 1px solid #d2d2d7; color: #1d1d1f; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 22px 36px; }
 .wb-brand { display: flex; align-items: center; gap: 14px; }
 .wb-brand strong { display: block; font-size: 23px; letter-spacing: -.7px; }
-.wb-brand span:not(.wb-mark) { color: #b8d4c4; font-size: 11px; }
-.wb-mark { width: 30px; height: 42px; border-radius: 9px; border: 2px solid #cce9b8; padding: 6px 3px; display: block; }
-.wb-mark i { display: block; height: 100%; border-radius: 4px; background: #cce9b8; }
+.wb-brand span:not(.wb-mark) { color: #6e6e73; font-size: 11px; }
+.wb-mark { width: 30px; height: 42px; border-radius: 9px; border: 2px solid #d2d2d7; padding: 6px 3px; display: block; }
+.wb-mark i { display: block; height: 100%; border-radius: 4px; background: #d2d2d7; }
 .wb-header-right { display: flex; align-items: center; gap: 16px; }
-.wb-preview { font-size: 11px; color: #bfd5c9; }
-.wb-header button { color: #eff8ed; background: #ffffff13; border-color: #ffffff33; }
+.wb-preview { font-size: 11px; color: #d2d2d7; }
+.wb-header button { color: #f5f5f7; background: #ffffff13; border-color: #ffffff33; }
 .wb-layout { max-width: 1320px; margin: auto; padding: 34px 36px 30px; display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 30px; align-items: start; }
 .wb-sidebar, .wb-main { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
 .wb-intro { padding: 3px 5px 0; }
-.wb-eyebrow { color: #64766d; font-size: 11px; letter-spacing: 2px; }
+.wb-eyebrow { color: #6e6e73; font-size: 11px; letter-spacing: 2px; }
 .wb-intro h1 { margin: 12px 0; font-size: 29px; line-height: 1.45; letter-spacing: -1px; font-weight: 650; }
-.wb-intro p, .wb-note, .wb-sidebar-note { color: #64766d; font-size: 12px; }
-.wb-card { border: 1px solid #dae3d9; background: #fff; border-radius: 18px; padding: 23px; margin: 0; min-width: 0; }
+.wb-intro p, .wb-note, .wb-sidebar-note { color: #6e6e73; font-size: 12px; }
+.wb-card { border: 1px solid #d2d2d7; background: #fff; border-radius: 18px; padding: 23px; margin: 0; min-width: 0; }
 fieldset.wb-card { padding: 20px; }
-.wb-card h2 { font-size: 17px; margin: 0; color: #153d36; }
+.wb-card h2 { font-size: 17px; margin: 0; color: #1d1d1f; }
 .wb-sidebar .wb-card h2 { font-size: 14px; }
-.wb-card button, .wb-tools button, .wb-header button { border-radius: 9px; padding: 10px 14px; font-size: 12px; font-weight: 600; min-height: 38px; border: 1px solid #d1ddd2; box-shadow: none; color: #215044; background: #f5f8f3; cursor: pointer; }
-.wb-card button:hover, .wb-tools button:hover { background: #eaf1e7; }
+.wb-card button, .wb-tools button, .wb-header button { border-radius: 9px; padding: 10px 14px; font-size: 12px; font-weight: 600; min-height: 38px; border: 1px solid #d2d2d7; box-shadow: none; color: #1d1d1f; background: #f5f5f7; cursor: pointer; }
+.wb-card button:hover, .wb-tools button:hover { background: #f5f5f7; }
 .wb-card button:disabled, .wb-tools button:disabled, fieldset:disabled button { cursor: not-allowed; opacity: .45; }
-.wb-card .wb-primary { background: #246756; color: #fff; border-color: #246756; }
-.wb-card .wb-primary:hover { background: #194c40; }
-.wb-app button:focus-visible, .wb-app summary:focus-visible { outline: 3px solid #84b49a; outline-offset: 3px; }
+.wb-card .wb-primary { background: #0071e3; color: #fff; border-color: #0071e3; }
+.wb-card .wb-primary:hover { background: #0062c4; }
+.wb-app button:focus-visible, .wb-app summary:focus-visible { outline: 3px solid #80b8f1; outline-offset: 3px; }
 .wb-step { padding: 27px; }
 .wb-step-heading { display: flex; gap: 14px; align-items: center; margin-bottom: 22px; }
-.wb-step-heading p { margin: 4px 0 0; font-size: 12px; color: #64766d; }
-.wb-step-number { background: #edf3e7; color: #426f4c; width: 37px; height: 37px; display: grid; place-items: center; border-radius: 11px; font-weight: 600; flex-shrink: 0; }
-.wb-status { font-size: 10px; padding: 6px 10px; border-radius: 15px; background: #f2f4ef; color: #778374; margin-left: auto; white-space: nowrap; }
-.wb-status.is-ready { background: #e6f3e5; color: #246756; }
-.wb-instructions { margin: 0 0 22px; padding-left: 22px; color: #53675c; font-size: 13px; line-height: 1.9; }
+.wb-step-heading p { margin: 4px 0 0; font-size: 12px; color: #6e6e73; }
+.wb-step-number { background: #f5f5f7; color: #0071e3; width: 37px; height: 37px; display: grid; place-items: center; border-radius: 11px; font-weight: 600; flex-shrink: 0; }
+.wb-status { font-size: 10px; padding: 6px 10px; border-radius: 15px; background: #f5f5f7; color: #6e6e73; margin-left: auto; white-space: nowrap; }
+.wb-status.is-ready { background: #e8f2fd; color: #0071e3; }
+.wb-instructions { margin: 0 0 22px; padding-left: 22px; color: #6e6e73; font-size: 13px; line-height: 1.9; }
 .wb-instructions li { margin: 8px 0; padding-left: 4px; }
 .wb-actions { display: flex; gap: 9px; flex-wrap: wrap; }
 .wb-note { margin-bottom: 0; }
-.wb-result { padding: 15px 17px; margin-top: 20px; background: #eef6e9; border: 1px solid #d7e6ce; border-radius: 11px; font-size: 13px; }
-.wb-result p { margin: 4px 0 0; color: #42634e; }
+.wb-result { padding: 15px 17px; margin-top: 20px; background: #f5f5f7; border: 1px solid #d2d2d7; border-radius: 11px; font-size: 13px; }
+.wb-result p { margin: 4px 0 0; color: #1d1d1f; }
 .wb-error { border: 1px solid #edcecb; background: #fff4f1; color: #983a35; padding: 14px; border-radius: 10px; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
-.wb-file { display: flex; align-items: center; gap: 16px; background: #f8faf5; border: 1px dashed #c6d6c2; border-radius: 12px; padding: 20px; }
+.wb-file { display: flex; align-items: center; gap: 16px; background: #f5f5f7; border: 1px dashed #d2d2d7; border-radius: 12px; padding: 20px; }
 .wb-file div { flex: 1; min-width: 0; }
 .wb-file strong { display: block; overflow-wrap: anywhere; font-size: 13px; }
-.wb-file p { font-size: 11px; color: #71816d; margin: 6px 0 0; }
-.wb-file-icon { font-size: 27px; color: #709066; }
+.wb-file p { font-size: 11px; color: #6e6e73; margin: 6px 0 0; }
+.wb-file-icon { font-size: 27px; color: #6e6e73; }
 .wb-file button { flex-shrink: 0; }
 .wb-install-footer { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-top: 24px; }
 .wb-install-footer strong { font-size: 13px; }
-.wb-install-footer p { font-size: 11px; color: #64766d; margin-bottom: 0; }
+.wb-install-footer p { font-size: 11px; color: #6e6e73; margin-bottom: 0; }
 .wb-install-footer button { flex-shrink: 0; }
-.wb-details { margin-top: 20px; border-top: 1px solid #e4eae1; padding-top: 15px; font-size: 12px; color: #64766d; }
+.wb-details { margin-top: 20px; border-top: 1px solid #d2d2d7; padding-top: 15px; font-size: 12px; color: #6e6e73; }
 .wb-details summary { cursor: pointer; }
 .wb-tools { display: flex; justify-content: flex-end; gap: 10px; }
-.wb-tools button { font-size: 11px; color: #64766d; }
-.wb-attribution { text-align: center; color: #788573; font-size: 10px; line-height: 1.9; padding: 0 12px; }
-.wb-attribution button { background: transparent; border: 0; padding: 0 2px; color: #37634e; font-size: inherit; cursor: pointer; }
+.wb-tools button { font-size: 11px; color: #6e6e73; }
+.wb-attribution { text-align: center; color: #6e6e73; font-size: 10px; line-height: 1.9; padding: 0 12px; }
+.wb-attribution button { background: transparent; border: 0; padding: 0 2px; color: #0066cc; font-size: inherit; cursor: pointer; }
 .wb-sidebar-note { margin: -8px 5px 0; }
-.wb-app .card { background: #f2f6ef; border-color: #dbe6d7; color: #214c3f; }
-.wb-app .device-name, .wb-app .logged-value { color: #214c3f; }
-.wb-app input { color: #153d36; background: #fff; border-color: #cddccd; }
-.wb-app .device-selected-pill { color: #246756; background: #e0edda; }
-.wb-app .device-connection { color: #64766d; }
-.wb-app .modal-overlay { color: #153d36; }
+.wb-app .card { background: #f5f5f7; border-color: #d2d2d7; color: #1d1d1f; }
+.wb-app .device-name, .wb-app .logged-value { color: #1d1d1f; }
+.wb-app input { color: #1d1d1f; background: #fff; border-color: #d2d2d7; }
+.wb-app .device-selected-pill { color: #0071e3; background: #e8f2fd; }
+.wb-app .device-connection { color: #6e6e73; }
+.wb-app .modal-overlay { color: #1d1d1f; }
 @media (max-width: 880px) { .wb-layout { grid-template-columns: 240px minmax(0, 1fr); gap: 18px; padding: 24px 20px; } .wb-step { padding: 21px; } .wb-header { padding: 20px; } .wb-status { display: none; } .wb-file { flex-wrap: wrap; } }
 @media (max-width: 650px) { .wb-layout { grid-template-columns: 1fr; } .wb-header-right .wb-preview { display: none; } .wb-intro h1 { font-size: 25px; } .wb-install-footer { align-items: flex-start; flex-direction: column; } .wb-install-footer button { width: 100%; } }
-.wb-app .modal-close { color: #214c3f; }
+.wb-app .modal-close { color: #1d1d1f; }
 /* The base styles ship dark-theme panels; the light theme needs its own values
    inside dialogs, otherwise the text areas render as solid black blocks. */
-.wb-app .error-inner, .wb-app .log-inner { background-color: #eef2ec; color: #1d3d34; border: 1px solid #dbe6d7; }
-.wb-app .link-button:hover { color: #153d36; }
+.wb-app .error-inner, .wb-app .log-inner { background-color: #f5f5f7; color: #1d1d1f; border: 1px solid #d2d2d7; }
+/* Advice is a sentence, not a trace: let it wrap. */
+.error-outer .error-inner { white-space: pre-wrap; overflow-wrap: anywhere; font-family: inherit; font-size: 0.95rem; line-height: 1.45; }
+.wb-app .link-button:hover { color: #1d1d1f; }
 /* Settings controls and dropdowns live outside .wb-card, so they kept the dark
    defaults and rendered unreadable on the light theme. */
 .wb-app .settings-buttons button:not(.link-button):not(.action-button),
 .wb-app .log-header button {
-  background: #f5f8f3;
-  border: 1px solid #d1ddd2;
-  color: #215044;
+  background: #f5f5f7;
+  border: 1px solid #d2d2d7;
+  color: #1d1d1f;
 }
 .wb-app .settings-buttons button:not(.link-button):not(.action-button):hover,
-.wb-app .log-header button:hover { background: #eaf1e7; }
+.wb-app .log-header button:hover { background: #f5f5f7; }
 /* Dialog buttons without their own class kept the dark base background and
    inherited the light theme's dark text, so they rendered as black blocks.
    Covers the confirmation dialog, the pairing progress dialog and the
    operation/repair dialogs. */
 .wb-app .modal button:not(.action-button):not(.link-button):not(.modal-close):not(.dropdown-toggle):not(.wb-primary) {
-  background: #f5f8f3;
-  border: 1px solid #d1ddd2;
-  color: #215044;
+  background: #f5f5f7;
+  border: 1px solid #d2d2d7;
+  color: #1d1d1f;
 }
 .wb-app .modal button:not(.action-button):not(.link-button):not(.modal-close):not(.dropdown-toggle):not(.wb-primary):hover {
-  background: #eaf1e7;
+  background: #f5f5f7;
 }
 .wb-app .settings-container .action-button.danger { background: #fdeeec; border-color: #e3b3ad; color: #ab3535; }
-.wb-app .settings-container .action-button.primary { background: #246756; border-color: #246756; color: #fff; }
-.wb-app select { background: #fff; border-color: #cddccd; color: #153d36; }
-.wb-app select:focus { background: #f4f8f1; border-color: #246756; }
-.wb-app .dropdown-toggle { background: #fff; border-color: #cddccd; color: #153d36; }
-.wb-app .custom-dropdown.open .dropdown-toggle { background: #f4f8f1; border-color: #246756; }
-.wb-app .dropdown-caret { border-color: #45695c; }
-.wb-app .dropdown-menu { background: #fff; border-color: #dbe6d7; box-shadow: 0 18px 34px rgba(18, 63, 54, 0.18); }
-.wb-app .dropdown-option { color: #153d36; }
-.wb-app .dropdown-option:hover, .wb-app .dropdown-option:focus-visible { background: #eef4ea; }
-.wb-app .dropdown-option.selected { background: #e0edda; color: #17493c; }
+.wb-app .settings-container .action-button.primary { background: #0071e3; border-color: #0071e3; color: #fff; }
+.wb-app select { background: #fff; border-color: #d2d2d7; color: #1d1d1f; }
+.wb-app select:focus { background: #f5f5f7; border-color: #0071e3; }
+.wb-app .dropdown-toggle { background: #fff; border-color: #d2d2d7; color: #1d1d1f; }
+.wb-app .custom-dropdown.open .dropdown-toggle { background: #f5f5f7; border-color: #0071e3; }
+.wb-app .dropdown-caret { border-color: #1d1d1f; }
+.wb-app .dropdown-menu { background: #fff; border-color: #d2d2d7; box-shadow: 0 18px 34px rgba(0, 0, 0, 0.16); }
+.wb-app .dropdown-option { color: #1d1d1f; }
+.wb-app .dropdown-option:hover, .wb-app .dropdown-option:focus-visible { background: #f5f5f7; }
+.wb-app .dropdown-option.selected { background: #e8f2fd; color: #1d1d1f; }
 .wb-app .error-header button, .wb-app .error-outer button {
-  background: #f5f8f3;
-  border: 1px solid #d1ddd2;
-  color: #215044;
+  background: #f5f5f7;
+  border: 1px solid #d2d2d7;
+  color: #1d1d1f;
 }
 /* The base hover rule paints every button dark, which would undo the light
    theme on hover and hide the label again. */
@@ -114,12 +116,25 @@ fieldset.wb-card { padding: 20px; }
 .wb-app .error-outer button:hover,
 .wb-app .dropdown-toggle:hover,
 .wb-app .settings-buttons button:not(.link-button):not(.action-button):hover {
-  background: #eaf1e7;
+  background: #f5f5f7;
 }
 .wb-app .modal-close:hover,
 .wb-app .link-button:hover { background: transparent; }
-.wb-app .error-link:hover { color: #194c40; }
-.wb-app .modal-container button, .wb-app .modal-container input { color: #214c3f; }
-.wb-app .logged-label { color: #64766d; }
-.wb-app .stored-email { color: #214c3f; overflow-wrap: anywhere; }
-.wb-app .device-card.active { background: #edf4e6; }
+.wb-app .error-link:hover { color: #0062c4; }
+.wb-app .modal-container button, .wb-app .modal-container input { color: #1d1d1f; }
+.wb-app .logged-label { color: #6e6e73; }
+.wb-app .stored-email { color: #1d1d1f; overflow-wrap: anywhere; }
+.wb-app .device-card.active { background: #f5f5f7; }
+
+.wb-app { font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+.wb-mark { width: 42px; height: 42px; padding: 0; border: 0; border-radius: 10px; background: url("/cyberwatch.png") center / cover; }
+.wb-mark i { display: none; }
+.wb-server { display: flex; align-items: center; gap: 8px; margin: -8px 5px 0; font-size: 12px; color: #6e6e73; }
+.wb-server i { width: 7px; height: 7px; border-radius: 50%; background: #0071e3; flex-shrink: 0; }
+.wb-server.is-down { color: #ab3535; }
+.wb-server.is-down i { background: #ab3535; }
+.wb-app .wb-primary { font-size: 14px; padding: 12px 20px; border-radius: 980px; }
+.wb-app input { color: #1d1d1f; }
+.wb-app input::placeholder { color: #6e6e73; opacity: 1; }
+[data-sonner-toaster][data-sonner-theme] { --success-bg: #ffffff !important; --success-border: #d2d2d7 !important; --success-text: #1d1d1f !important; }
+[data-sonner-toast][data-type="success"] [data-icon] { color: #0071e3; }

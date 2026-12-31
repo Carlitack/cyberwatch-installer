@@ -92,7 +92,8 @@ impl AnisetteData {
             "loc": "en_US",
             "pbe": "false",
             "prkgen": "true",
-            "svct": "iCloud"
+            "svct": "iCloud",
+            "capp": "Xcode"
         });
 
         for (key, value) in headers {
@@ -118,6 +119,11 @@ impl AnisetteData {
 #[cfg_attr(not(feature = "wasm"), async_trait::async_trait)]
 pub trait AnisetteProvider {
     async fn get_anisette_data(&self) -> Result<AnisetteData, Report>;
+
+    /// Corrected data after Apple asked for a resync (`hsc` 434).
+    async fn resync(&self, _sim: &str) -> Result<AnisetteData, Report> {
+        Err(report!("anisette resync not supported by this provider"))
+    }
 
     async fn get_client_info(&self) -> Result<AnisetteClientInfo, Report>;
 
@@ -182,8 +188,27 @@ impl AnisetteDataGenerator {
         Ok(data)
     }
 
+    /// Perform a login anisette resync with the server, returning corrected data.
+    pub async fn resync(&mut self, sim: &str) -> Result<Arc<AnisetteData>, Report> {
+        let data = Arc::new(self.provider.read().await.resync(sim).await?);
+        self.data = Some(data.clone());
+        Ok(data)
+    }
+
     pub async fn get_client_info(&self) -> Result<AnisetteClientInfo, Report> {
         let provider = self.provider.read().await;
         provider.get_client_info().await
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn sign_in_data_names_xcode() {
+        let cpd = AnisetteData::for_certificate_policy_tests().get_client_provided_data();
+        assert_eq!(cpd.get("capp").and_then(|v| v.as_string()), Some("Xcode"));
+        assert!(cpd.contains_key("X-Apple-I-MD"));
     }
 }

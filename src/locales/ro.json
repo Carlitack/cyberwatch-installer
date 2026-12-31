@@ -245,8 +245,12 @@
         "Asigură-te că dispozitivul este conectat corect la computer.",
         "Deconectează și reconectează dispozitivul. Dacă problema persistă, încearcă un alt port USB și un alt cablu."
       ],
-      "not_logged_in": ["Autentifică-te mai întâi în Apple ID-ul tău."],
-      "no_device_selected": ["Selectează un dispozitiv înainte de a continua."],
+      "not_logged_in": [
+        "Autentifică-te mai întâi în Apple ID-ul tău."
+      ],
+      "no_device_selected": [
+        "Selectează un dispozitiv înainte de a continua."
+      ],
       "anisette": [
         "Asigură-te că computerul tău este conectat la internet.",
         "Schimbă serverul anisette. Încearcă mai multe servere diferite.",

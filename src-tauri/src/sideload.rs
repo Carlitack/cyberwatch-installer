@@ -348,7 +348,7 @@ async fn sideload_with_report(
     Ok(special)
 }
 
-/// WatchBridge accepts companion IPAs only; retain the checked source through installation.
+/// CYBER WATCH Installateur accepts companion IPAs only; retain the checked source through installation.
 #[tauri::command]
 pub async fn watch_sideload_operation(
     window: Window,

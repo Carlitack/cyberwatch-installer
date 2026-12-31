@@ -126,6 +126,20 @@ struct SmsSecurityCode {
     security_code_cooldown: bool,
 }
 
+/// Extracts the resync SIM (base64 `X-Apple-I-MD-DATA`) from a GSA response that
+/// demands an anisette resync (`Status.hsc == 434`); `None` otherwise.
+fn resync_sim(resp: &plist::Dictionary) -> Option<String> {
+    let status = resp.get("Status")?.as_dictionary()?;
+    if status.get("hsc").and_then(plist::Value::as_signed_integer) != Some(434) {
+        return None;
+    }
+    match status.get("X-Apple-I-MD-DATA")? {
+        plist::Value::Data(d) => Some(BASE64_STANDARD.encode(d)),
+        plist::Value::String(s) => Some(s.clone()),
+        _ => None,
+    }
+}
+
 impl AppleAccount {
     /// Create a new AppleAccountBuilder with the given email
     ///
@@ -867,35 +881,28 @@ impl AppleAccount {
         let gs_service_url = self.grandslam_client.get_url("gsService")?;
         debug!("GrandSlam service URL: {}", gs_service_url);
 
-        let cpd = anisette_data.get_client_provided_data();
+        let mut cpd = anisette_data.get_client_provided_data();
 
         let srp_client = srp::Client::<G2048, Sha256>::new_with_options(false);
         let a: Vec<u8> = (0..32).map(|_| rand::random::<u8>()).collect();
         let a_pub = srp_client.compute_public_ephemeral(&a);
 
-        let req1 = plist!(dict {
-            "Header": {
-                "Version": "1.0.1"
-            },
-            "Request": {
-                "A2k": a_pub, // A2k = client public ephemeral
-                "cpd": cpd.clone(), // cpd = client provided data
-                "o": "init", // o = operation
-                "ps": [ // ps = protocols supported
-                    "s2k",
-                    "s2k_fo"
-                ],
-                "u": self.email.clone(), // u = username
-            }
-        });
-
-        debug!("Sending initial login request");
-
-        let response = self
-            .grandslam_client
-            .plist_request(&gs_service_url, &req1, None, self.err_429_retries)
-            .await
-            .context("Failed to send initial login request")?
+        let mut raw_response = self
+            .send_init_request(&gs_service_url, &cpd, &a_pub)
+            .await?;
+        if let Some(sim) = resync_sim(&raw_response) {
+            debug!("Anisette resync required (hsc 434); syncing then retrying init");
+            cpd = self
+                .anisette_generator
+                .resync(&sim)
+                .await
+                .context("Anisette resync failed")?
+                .get_client_provided_data();
+            raw_response = self
+                .send_init_request(&gs_service_url, &cpd, &a_pub)
+                .await?;
+        }
+        let response = raw_response
             .check_grandslam_error()
             .context("GrandSlam error during initial login request")?;
 
@@ -1007,7 +1014,54 @@ impl AppleAccount {
             });
         }
 
+        if let Some(plist::Value::Integer(hsc)) = status.get("hsc") {
+            match hsc.as_signed() {
+                Some(200) => {}
+                Some(409) => {
+                    info!("2FA code already sent");
+                    self.update_trusted_numbers().await;
+                    return Ok(LoginState::NeedsDevice2FAVerification);
+                }
+                Some(code) => {
+                    warn!("Unknown status code {}", code);
+                }
+                None => {
+                    warn!("Unknown status code (invalid integer)");
+                }
+            }
+        }
+
         Ok(LoginState::LoggedIn)
+    }
+
+    async fn send_init_request(
+        &mut self,
+        gs_service_url: &str,
+        cpd: &Dictionary,
+        a_pub: &[u8],
+    ) -> Result<Dictionary, Report> {
+        debug!("Sending initial login request");
+        let req1 = plist!(dict {
+            "Header": {
+                "Version": "1.0.1"
+            },
+            "Request": {
+                "A2k": a_pub, // A2k = client public ephemeral
+                "cpd": cpd.clone(), // cpd = client provided data
+                "o": "init", // o = operation
+                "ps": [ // ps = protocols supported
+                    "s2k", // password sent as sha256
+                    "s2k_fo" // password sent as utf8 hex string of sha256
+                ],
+                "u": self.email.clone(), // u = username
+            }
+        });
+
+        Ok(self
+            .grandslam_client
+            .plist_request(gs_service_url, &req1, None, self.err_429_retries)
+            .await
+            .context("Failed to send initial login request")?)
     }
 
     pub async fn get_app_token(&mut self, app: &str) -> Result<AppToken, Report> {
@@ -1216,5 +1270,34 @@ fn censor_email(email: &str) -> String {
         }
     } else {
         "***".to_string()
+    }
+}
+
+#[cfg(test)]
+mod resync_tests {
+    use super::*;
+
+    fn reply(hsc: i64, data: Option<plist::Value>) -> Dictionary {
+        let mut status = Dictionary::new();
+        status.insert("hsc".into(), plist::Value::Integer(hsc.into()));
+        if let Some(data) = data {
+            status.insert("X-Apple-I-MD-DATA".into(), data);
+        }
+        let mut reply = Dictionary::new();
+        reply.insert("Status".into(), plist::Value::Dictionary(status));
+        reply
+    }
+
+    #[test]
+    fn only_code_434_with_data_asks_for_a_resync() {
+        let bytes = || Some(plist::Value::Data(b"sim".to_vec()));
+        assert_eq!(resync_sim(&reply(434, bytes())).as_deref(), Some("c2lt"));
+        assert_eq!(
+            resync_sim(&reply(434, Some("c2lt".into()))).as_deref(),
+            Some("c2lt")
+        );
+        assert_eq!(resync_sim(&reply(200, bytes())), None);
+        assert_eq!(resync_sim(&reply(434, None)), None);
+        assert_eq!(resync_sim(&Dictionary::new()), None);
     }
 }

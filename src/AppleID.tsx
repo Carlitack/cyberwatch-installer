@@ -27,6 +27,7 @@ export const AppleID = ({
   const [forceUpdateIds, setForceUpdateIds] = useState<number>(0);
   const [emailInput, setEmailInput] = useState<string>("");
   const [passwordInput, setPasswordInput] = useState<string>("");
+  const [showPassword, setShowPassword] = useState<boolean>(false);
   const [saveCredentials, setSaveCredentials] = useState<boolean>(false);
   const [tfaRequest, setTfaRequest] = useState<TwoFactorRequest | null>(null);
   const activeTfa = useRef<TwoFactorRequest | null>(null);
@@ -262,7 +263,7 @@ export const AppleID = ({
                 // }
                 runLogin(async () => {
                   await invoke("login_new", {
-                    email: emailInput,
+                    email: emailInput.trim(),
                     password: passwordInput,
                     saveCredentials,
                     anisetteServer,
@@ -273,16 +274,33 @@ export const AppleID = ({
             >
               <input
                 type="text"
+                inputMode="email"
+                autoCapitalize="none"
+                spellCheck={false}
                 placeholder={t("apple_id.email_placeholder")}
                 value={emailInput}
                 onChange={(e) => setEmailInput(e.target.value)}
               />
               <input
-                type="password"
+                type={showPassword ? "text" : "password"}
+                autoComplete="off"
+                autoCapitalize="none"
+                spellCheck={false}
                 placeholder={t("apple_id.password_placeholder")}
                 value={passwordInput}
                 onChange={(e) => setPasswordInput(e.target.value)}
               />
+              <div className="save-credentials">
+                <input
+                  type="checkbox"
+                  id="show-password"
+                  checked={showPassword}
+                  onChange={(e) => setShowPassword(e.target.checked)}
+                />
+                <label htmlFor="show-password">
+                  {t("apple_id.show_password")}
+                </label>
+              </div>
               {noKeyringAvailable ? (
                 <p className="settings-hint credentials-warning">
                   {t("apple_id.no_keyring_available")}

@@ -11,14 +11,14 @@
     "title": "Repair pairing for {{device}}",
     "target": "USB device to repair",
     "explanation": "Keep this selected device connected by USB. This renews this computer’s pairing with the phone and enables Wi-Fi connections. Existing app installations and separate RemotePairing data are kept.",
-    "phonePrompt": "Unlock the phone. If asked, tap Trust and enter the passcode on the phone. WatchBridge never asks for your phone passcode.",
+    "phonePrompt": "Unlock the phone. If asked, tap Trust and enter the passcode on the phone. CYBER WATCH Installateur never asks for your phone passcode.",
     "start": "Repair pairing over USB",
     "retry": "I accepted Trust — retry once",
     "retryLimit": "The retry did not complete pairing. Close this dialog and check the phone before starting another repair.",
     "cancel": "Cancel if not yet sent",
     "close": "Close",
     "working": "Requesting pairing and checking the USB connection. A request already sent to the phone must finish or time out before this dialog can close.",
-    "stopping": "Cancellation requested. If the phone accepts pairing, WatchBridge must save the new record before stopping. Waiting for the result…",
+    "stopping": "Cancellation requested. If the phone accepts pairing, CYBER WATCH Installateur must save the new record before stopping. Waiting for the result…",
     "saved": "The new pairing record was saved and read back, but USB verification or Wi-Fi settings did not finish. Reconnect and reselect the USB device before continuing.",
     "saveUnconfirmed": "The phone accepted pairing, but saving or refreshing the host record could not be confirmed. Device selection was cleared. Keep USB connected and check pairing before installing or exporting.",
     "requestFailed": "No reliable repair result was received. Pairing may have changed. Device selection was cleared; check the USB connection and reselect the phone before continuing.",
@@ -43,7 +43,7 @@
     "install_auto": "Install & auto-renew",
     "more_install": "More installation options",
     "install_once": "Install once",
-    "consent": "Install an iPhone app and renew it automatically over Wi-Fi using your saved account. Keep WatchBridge running and your PC awake.",
+    "consent": "Install an iPhone app and renew it automatically over Wi-Fi using your saved account. Keep CYBER WATCH Installateur running and your PC awake.",
     "requirements": "Sign in and select your iPhone over Wi-Fi to install a new app.",
     "unavailable": "Automatic renewal is unavailable in this build. Install once remains available.",
     "running": "Renewing an app…",
@@ -88,7 +88,7 @@
     "next_check": "Next local check",
     "waiting_history": "Phone locked or unreachable during connection check",
     "waiting_next": "Retry scheduled {{date}}",
-    "waiting_explanation": "The phone was locked or unreachable before sign-in began. WatchBridge will retry at the next scheduled check while your PC is awake and automatic renewal is on. Unlocking does not trigger an immediate retry.",
+    "waiting_explanation": "The phone was locked or unreachable before sign-in began. CYBER WATCH Installateur will retry at the next scheduled check while your PC is awake and automatic renewal is on. Unlocking does not trigger an immediate retry.",
     "waiting_paused": "The phone was locked or unreachable before sign-in began. Automatic retry is paused; resume renewal to allow scheduled checks.",
     "account": "Saved account",
     "bundle": "Bundle ID",
@@ -100,8 +100,8 @@
     "troubleshooting": "Wi-Fi troubleshooting",
     "install_once_hint": "For USB, Watch packages or a one-time install.",
     "recover_before_remove": "Recover this account from View details before removing its failing app.",
-    "startup": "Start WatchBridge in the tray when I sign in to Windows",
-    "startup_hint": "Uses this copy of WatchBridge. Your renewal and pause settings stay unchanged. Windows may delay startup; check Windows Startup settings if it does not start.",
+    "startup": "Start CYBER WATCH Installateur in the tray when I sign in to Windows",
+    "startup_hint": "Uses this copy of CYBER WATCH Installateur. Your renewal and pause settings stay unchanged. Windows may delay startup; check Windows Startup settings if it does not start.",
     "startup_read_failed": "Windows startup status could not be read. Other renewal controls remain available.",
     "pause_finished": "Paused. Any installation already in progress will finish."
   },
@@ -165,8 +165,8 @@
       "Complete": "Renewal completed"
     },
     "previous_failure": "Recorded failure history",
-    "close_to_tray": "Keep WatchBridge running in the tray when I close the window",
-    "tray_enabled_hint": "X hides the window only when the tray is available. Right-click the WatchBridge tray icon for Open WatchBridge, Pause/Resume renewals or Quit WatchBridge. Quit waits for active work and shows its status. Minimize still uses the taskbar. Opening WatchBridge yourself shows its window.",
+    "close_to_tray": "Keep CYBER WATCH Installateur running in the tray when I close the window",
+    "tray_enabled_hint": "X hides the window only when the tray is available. Right-click the CYBER WATCH Installateur tray icon for Open CYBER WATCH Installateur, Pause/Resume renewals or Quit CYBER WATCH Installateur. Quit waits for active work and shows its status. Minimize still uses the taskbar. Opening CYBER WATCH Installateur yourself shows its window.",
     "tray_disabled_hint": "X quits after active work finishes. Close-to-tray is off until you explicitly select it. This preference does not enable renewals or Windows startup."
   },
   "wifi": {
@@ -365,7 +365,7 @@
     "must_be_logged_in": "You must be logged in!",
     "must_select_device": "You must select a device!",
     "ipa_files": "IPA Files",
-    "logo_alt": "WatchBridge logo"
+    "logo_alt": "CYBER WATCH Installateur logo"
   },
   "apple_id": {
     "title": "Apple ID",
@@ -386,6 +386,7 @@
     "new_login": "New Login",
     "email_placeholder": "Apple ID Email...",
     "password_placeholder": "Apple ID Password...",
+    "show_password": "Show password",
     "save_credentials": "Save Credentials",
     "enter_email_password": "Please enter both email and password.",
     "valid_email": "Please enter a valid email address.",
@@ -398,7 +399,7 @@
     "max_certs_title": "Maximum certificates reached",
     "revoke_count": "{{count}} certificate(s) will be revoked",
     "revoke_warning": "Revoking a certificate invalidates apps already signed with it; they must be signed again.",
-    "max_certs_desc": "WatchBridge will revoke your existing certificates and generate a new one.",
+    "max_certs_desc": "CYBER WATCH Installateur will revoke your existing certificates and generate a new one.",
     "hide_certificate_list": "Hide certificate list",
     "choose_what_to_revoke": "Choose what to revoke",
     "continue": "Continue",
@@ -412,7 +413,7 @@
     "two_factor_send_sms": "Send SMS",
     "two_factor_no_numbers": "No trusted phone numbers are available for this sign-in. You can resend the device prompt or cancel and try again.",
     "two_factor_action_failed": "Could not send the verification response. Please try again.",
-    "two_factor_listener_failed": "Could not prepare sign-in. Please restart WatchBridge.",
+    "two_factor_listener_failed": "Could not prepare sign-in. Please restart CYBER WATCH Installateur.",
     "two_factor_choose_phone": "Choose a number, then select Send SMS.",
     "two_factor_current_phone": "Receiving codes",
     "two_factor_sent_to": "SMS verification number: {{number}}"
@@ -536,7 +537,7 @@
     "stored_rppairing_deleted_success": "Stored pairing deleted successfully!",
     "failed_delete_stored_rppairing": "Failed to delete stored pairing",
     "dont_use_keyring": "Don't use keyring",
-    "dont_use_keyring_message": "This makes WatchBridge less secure by storing pairing files, anisette state, and certificates on disk. Enable this only if the default keyring storage doesn't work and you understand the risks."
+    "dont_use_keyring_message": "This makes CYBER WATCH Installateur less secure by storing pairing files, anisette state, and certificates on disk. Enable this only if the default keyring storage doesn't work and you understand the risks."
   },
   "dialog": {
     "confirm": "Confirm",
@@ -555,9 +556,8 @@
         "Visit ((link:https://iforgot.apple.com/)) to unlock your account."
       ],
       "auth": [
-        "Make sure your credentials are correct and try again, even if they were correct.",
-        "If the issue persists, try using another Apple ID.",
-        "Security Key 2FA is not supported. If possible, use an Apple ID with no 2FA or with trusted device 2FA."
+        "Do not try over and over: after several refusals Apple may lock the account.",
+        "Physical security keys are not supported: use a trusted device or a text message instead."
       ],
       "download": [
         "Download SideStore manually from ((link:https://github.com/SideStore/SideStore/releases)) and use the \"Import IPA\" button to install it."
@@ -605,7 +605,7 @@
         "Try running the app with elevated permissions (as administrator/root)."
       ],
       "filesystem": [
-        "Make sure WatchBridge has permission to read and write files on your system."
+        "Make sure CYBER WATCH Installateur has permission to read and write files on your system."
       ],
       "not_enough_app_ids": [
         "You do not have enough App IDs available to install this app.",
@@ -618,7 +618,7 @@
         "Expired apps still count towards the 3 app limit."
       ]
     },
-    "support_message": "If the issue persists, press \"Copy to clipboard\" and open a <github>GitHub issue</github> with the copied error."
+    "support_message": "If the issue persists, press “Copy to clipboard” and paste the text into your conversation with Claude."
   },
   "update": {
     "new_version_available": "A new version is available: {{version}}. Do you want to update?",
@@ -693,7 +693,10 @@
       "adaptive": "Adaptive transfer rate (experimental)",
       "speed": "{{speed}} KiB/s"
     },
-    "wifi_speed_hint": "We recommend turning on Wi-Fi on your iPhone for faster installation."
+    "wifi_speed_hint": "We recommend turning on Wi-Fi on your iPhone for faster installation.",
+    "server_ready": "Ready to sign in with Apple",
+    "server_down": "No sign-in server is answering. Check your internet connection or turn off your VPN.",
+    "file_cyber": "CYBER WATCH, version {{build}}"
   },
   "err": {
     "watch_denied_retry": "The Watch rejected the trust request. Confirm it on the Watch and try again.",
@@ -728,6 +731,8 @@
     "cert_limit_or_pending": "Apple refused to issue a new certificate: this Apple ID is at its certificate limit, or still has a pending request. Revoke an existing certificate and try again.",
     "cert_pending_request": "This Apple ID has a certificate request that was never completed. It usually expires within 24 hours; until then Apple will not issue a new certificate. Another sideloading tool can clear it sooner.",
     "cert_not_on_team": "The certificate to revoke does not belong to this team as an iOS certificate, so Apple refused. Revoke it in a different tool, or wait for it to expire.",
+    "wrong_password": "Apple refused this address or password (code -20101 or -22406). Tick “Show password” to read it again. It is the one of your Apple Account, not the iPhone passcode or the Windows password. After a few refusals Apple may lock the account: if in doubt, check it at account.apple.com first.",
+    "program_refused": "Apple refused the sign-in before even looking at your password (code -20970 or -29004), so it is probably not at fault. Apple no longer accepts the way this program introduces itself. Do not try again: a newer version of CYBER WATCH Installateur is needed.",
     "apple_token_unavailable": "Apple is temporarily refusing to issue the developer token. Sign in at developer.apple.com with this Apple ID and accept any agreement, or wait a few hours and try again."
   }
 }

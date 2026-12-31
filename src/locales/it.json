@@ -240,8 +240,12 @@
         "Verifica che il dispositivo sia connesso correttamente al computer.",
         "Disconnetti e riconnetti il dispositivo. Se il problema persiste, prova un altra porta USB oppure un altro cavo."
       ],
-      "not_logged_in": ["Accedi al tuo Apple Account prima."],
-      "no_device_selected": ["Seleziona un dispositivo per continuare."],
+      "not_logged_in": [
+        "Accedi al tuo Apple Account prima."
+      ],
+      "no_device_selected": [
+        "Seleziona un dispositivo per continuare."
+      ],
       "anisette": [
         "Verifica che il computer è connesso ad Internet.",
         "Change your anisette server. Try several different servers.",

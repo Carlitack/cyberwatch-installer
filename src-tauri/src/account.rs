@@ -40,6 +40,8 @@ pub async fn login_new(
     anisette_server: String,
     save_credentials: bool,
 ) -> Result<(), AppError> {
+    // A space added by a paste or a phone keyboard is not part of the address.
+    let email = email.trim().to_string();
     let account = login(&handle, &window, &email, &password, anisette_server).await?;
     let mut sideloader_guard = sideloader_state.lock().unwrap();
     *sideloader_guard = Some(account);
@@ -248,6 +250,26 @@ async fn login(
     let _login_guard = LOGIN_LOCK.try_lock().map_err(|_| {
         AppError::Misc("Another sign-in is in progress. Finish or cancel it first.".into())
     })?;
+    let servers = crate::cyber::servers(&anisette_server).await;
+    let last = servers.len().saturating_sub(1);
+    for (i, server) in servers.into_iter().enumerate() {
+        match login_through(app, window, email, password, server).await {
+            Err(error) if i < last && crate::cyber::is_server_fault(&error) => {
+                tracing::warn!("Sign-in server unavailable, trying the next one");
+            }
+            result => return result,
+        }
+    }
+    Err(AppError::Anisette("No sign-in server".into()))
+}
+
+async fn login_through(
+    app: &AppHandle,
+    window: &Window,
+    email: &str,
+    password: &str,
+    anisette_server: String,
+) -> Result<Sideloader, AppError> {
     let tfa_closure = {
         let window = window.clone();
         move |params: TwoFactorCallbackParams| {
@@ -312,9 +334,13 @@ async fn login(
 
     // TODO: Team Selection
 
+    let storage = create_sideloading_storage(app)?;
+    if crate::cyber::adopt_signing_key(storage.as_ref(), &email.to_lowercase()) {
+        debug!("Existing signing key reused");
+    }
     let sideloader = SideloaderBuilder::new(dev_session, email.to_lowercase())
         .machine_name("iloader".into())
-        .storage(create_sideloading_storage(app)?)
+        .storage(storage)
         .max_certs_behavior(MaxCertsBehavior::Prompt(Box::new(max_certs_callback)))
         .build();
 

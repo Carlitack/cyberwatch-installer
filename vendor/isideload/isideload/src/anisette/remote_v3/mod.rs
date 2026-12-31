@@ -23,7 +23,8 @@ use crate::util::plist::PlistDataExtract;
 use crate::util::storage::{SideloadingStorage, new_storage};
 use crate::{SideloadError, anisette::remote_v3::websocket::AppWebSocket};
 
-pub const ANISETTE_STATE_KEY: &str = "anisette_state";
+// Nouvelle clé : une identité créée avant ces en-têtes serait encore refusée.
+pub const ANISETTE_STATE_KEY: &str = "ani_state_3";
 pub const DEFAULT_ANISETTE_V3_URL: &str = "https://new.ani.sidestore.io";
 
 /// Fixed service endpoints; URL construction performs no network access.
@@ -119,7 +120,10 @@ impl RemoteV3AnisetteProvider {
                 .with(WasmProxyMiddleware::new(websocket_proxy))
                 .build())
         } else {
-            let client = ClientBuilder::new().build()?;
+            // Un serveur qui accepte la connexion sans jamais répondre ne doit pas bloquer l'écran.
+            let client = ClientBuilder::new()
+                .timeout(std::time::Duration::from_secs(20))
+                .build()?;
 
             Ok(MwClientBuilder::new(client).build())
         }
@@ -158,53 +162,11 @@ impl RemoteV3AnisetteProvider {
 #[cfg_attr(not(feature = "wasm"), async_trait::async_trait)]
 impl AnisetteProvider for RemoteV3AnisetteProvider {
     async fn get_anisette_data(&self) -> Result<AnisetteData, Report> {
-        let state = self
-            .state
-            .as_ref()
-            .ok_or(SideloadError::AnisetteNotProvisioned)?;
-        let adi_pb = state
-            .adi_pb
-            .as_ref()
-            .ok_or(SideloadError::AnisetteNotProvisioned)?;
-        let client_info = self.get_client_info().await?;
+        self.fetch_headers(None).await
+    }
 
-        let headers = self
-            .client
-            .post(endpoint_url(&self.url, Endpoint::Headers)?)
-            .header(CONTENT_TYPE, "application/json")
-            .body(
-                serde_json::json!({
-                "identifier": BASE64_STANDARD.encode(state.keychain_identifier),
-                "adi_pb": BASE64_STANDARD.encode(adi_pb)
-                })
-                .to_string(),
-            )
-            .send()
-            .await?
-            .error_for_status()?
-            .json::<AnisetteHeaders>()
-            .await?;
-
-        match headers {
-            AnisetteHeaders::Headers {
-                machine_id,
-                one_time_password,
-                routing_info,
-            } => {
-                let data = AnisetteData {
-                    machine_id,
-                    one_time_password,
-                    routing_info,
-                    _device_description: client_info.client_info.clone(),
-                    device_unique_identifier: state.get_device_id(),
-                    _local_user_id: hex::encode(state.get_md_lu()),
-                    generated_at: SystemTime::now(),
-                };
-
-                Ok(data)
-            }
-            AnisetteHeaders::GetHeadersError { message } => Err(header_error(message)),
-        }
+    async fn resync(&self, sim: &str) -> Result<AnisetteData, Report> {
+        self.fetch_headers(Some(sim)).await
     }
 
     async fn get_client_info(&self) -> Result<AnisetteClientInfo, Report> {
@@ -256,6 +218,60 @@ impl AnisetteProvider for RemoteV3AnisetteProvider {
 }
 
 impl RemoteV3AnisetteProvider {
+    async fn fetch_headers(&self, sim: Option<&str>) -> Result<AnisetteData, Report> {
+        let state = self
+            .state
+            .as_ref()
+            .ok_or(SideloadError::AnisetteNotProvisioned)?;
+        let adi_pb = state
+            .adi_pb
+            .as_ref()
+            .ok_or(SideloadError::AnisetteNotProvisioned)?;
+        let client_info = self.get_client_info().await?;
+
+        let mut body = serde_json::json!({
+            "identifier": BASE64_STANDARD.encode(state.keychain_identifier),
+            "adi_pb": BASE64_STANDARD.encode(adi_pb),
+        });
+        if let Some(sim) = sim {
+            body["sim"] = sim.into();
+            body["device_id"] = state.get_device_id().into();
+            body["md_lu"] = hex::encode(state.get_md_lu()).into();
+        }
+
+        let headers = self
+            .client
+            .post(endpoint_url(&self.url, Endpoint::Headers)?)
+            .header(CONTENT_TYPE, "application/json")
+            .body(body.to_string())
+            .send()
+            .await?
+            .error_for_status()?
+            .json::<AnisetteHeaders>()
+            .await?;
+
+        match headers {
+            AnisetteHeaders::Headers {
+                machine_id,
+                one_time_password,
+                routing_info,
+            } => {
+                let data = AnisetteData {
+                    machine_id,
+                    one_time_password,
+                    routing_info,
+                    _device_description: client_info.client_info.clone(),
+                    device_unique_identifier: state.get_device_id(),
+                    _local_user_id: hex::encode(state.get_md_lu()),
+                    generated_at: SystemTime::now(),
+                };
+
+                Ok(data)
+            }
+            AnisetteHeaders::GetHeadersError { message } => Err(header_error(message)),
+        }
+    }
+
     async fn get_state(&mut self, gs: Arc<GrandSlam>) -> Result<&mut AnisetteState, Report> {
         if self.state.is_none() {
             if let Ok(Some(state)) = &self.storage.retrieve_data(ANISETTE_STATE_KEY) {

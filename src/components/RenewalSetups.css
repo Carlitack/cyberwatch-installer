@@ -16,7 +16,7 @@
 .managed-app-phone, .managed-expiry { color: var(--text-muted); font-size: .8rem; }
 .managed-app-state { display: grid; gap: .3rem; justify-items: end; text-align: right; }
 .managed-status { font-size: .79rem; padding: .15rem .5rem; border: 1px solid var(--glass-border); border-radius: 5px; }
-.managed-status.enabled { color: #72d990; background: rgba(48,209,88,.07); }
+.managed-status.enabled { color: #0071e3; background: rgba(48,209,88,.07); }
 .managed-status.attention, .managed-status.incomplete { color: #ffc77e; background: rgba(255,165,35,.07); }
 .managed-status.paused, .managed-status.global_paused { color: #bbbcc4; }
 .managed-menu { position: relative; flex-shrink: 0; }

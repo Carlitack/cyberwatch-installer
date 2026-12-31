@@ -12,6 +12,7 @@ import { Device, DeviceInfo } from "./Device";
 import { Modal } from "./components/Modal";
 import { Certificates } from "./pages/Certificates";
 import { Settings } from "./pages/Settings";
+import { useAnisetteServer } from "./anisette";
 import { InstallProgress, validProgress, type InstallProgressUpdate } from "./components/InstallProgress";
 import { usePlatform } from "./PlatformContext";
 import "./App.css";
@@ -34,6 +35,9 @@ export default function App() {
   const [installStartedAt, setInstallStartedAt] = useState(0);
   const activeInstall = useRef<string | null>(null);
   const [ipa, setIpa] = useState<string | null>(null);
+  const [build, setBuild] = useState<number | null>(null);
+  const [servers, setServers] = useState<number | null>(null);
+  const [anisetteServer] = useAnisetteServer();
   const [version, setVersion] = useState("");
   const [noKeyring, setNoKeyring] = useState(false);
   const [certificates, setCertificates] = useState(false);
@@ -47,6 +51,19 @@ export default function App() {
     setNoKeyring(!(await invoke<boolean>("keyring_available").catch(() => false)));
   }, []);
   useEffect(() => { void checkKeyring(); void getVersion().then(setVersion).catch(() => {}); }, [checkKeyring]);
+  // L'app est fournie avec le programme : rien à chercher. Un autre fichier choisi à la main reste prioritaire.
+  useEffect(() => {
+    void invoke<{ path: string; build: number } | null>("provided_app").then((app) => {
+      if (app) { setIpa((current) => current ?? app.path); setBuild(app.build); }
+    }).catch(() => {});
+  }, []);
+  useEffect(() => {
+    let current = true;
+    const look = () => { void invoke<number>("sign_in_servers", { chosen: anisetteServer }).then((n) => { if (current) setServers(n); }).catch(() => {}); };
+    look();
+    const timer = setInterval(look, 60000);
+    return () => { current = false; clearInterval(timer); };
+  }, [anisetteServer]);
   useEffect(() => { setWatch(null); setWatchError(""); if (!inFlight.current) { setInstallState("idle"); setInstallError(""); setProgress(null); } }, [device?.udid, device?.id, device?.connectionType]);
   useEffect(() => () => { activeInstall.current = null; }, []);
   const registerRefresh = useCallback((fn?: () => void) => { refreshDevices.current = fn ?? null; }, []);
@@ -92,15 +109,15 @@ export default function App() {
   return (
     <main className="wb-app">
       <header className="wb-header">
-        <div className="wb-brand"><span className="wb-mark" aria-hidden="true"><i /></span><div><strong>WatchBridge</strong><span>{t("wb.header_sub")}</span></div></div>
-        <div className="wb-header-right"><span className="wb-preview">v{version}</span><button onClick={() => openLink(repo)}>{t("wb.repo_link")}</button></div>
+        <div className="wb-brand"><span className="wb-mark" aria-hidden="true"><i /></span><div><strong>CYBER WATCH</strong><span>{t("wb.header_sub")}</span></div></div>
+        <div className="wb-header-right"><span className="wb-preview">v{version}</span></div>
       </header>
       <div className="wb-layout">
         <aside className="wb-sidebar">
           <div className="wb-intro"><span className="wb-eyebrow">{t("wb.eyebrow")}</span><h1><Trans i18nKey="wb.headline" /></h1><p>{t("wb.intro")}</p></div>
           <fieldset disabled={busy !== null} className="wb-card wb-device"><Device selectedDevice={device} setSelectedDevice={setDevice} registerRefresh={registerRefresh} /></fieldset>
           <fieldset disabled={busy !== null} className="wb-card"><AppleID loggedInAs={account} setLoggedInAs={setAccount} noKeyringAvailable={noKeyring} /></fieldset>
-          <p className="wb-sidebar-note">{t("wb.sidebar_note")}</p>
+          {servers !== null && <p className={`wb-server ${servers === 0 ? "is-down" : ""}`} role="status"><i aria-hidden="true" />{t(servers === 0 ? "wb.server_down" : "wb.server_ready")}</p>}
         </aside>
         <div className="wb-main">
           <section className="wb-card wb-step">
@@ -118,7 +135,7 @@ export default function App() {
           </section>
           <section className="wb-card wb-step">
             <div className="wb-step-heading"><span className="wb-step-number">02</span><div><h2>{t("wb.s2_title")}</h2><p>{t("wb.s2_sub")}</p></div></div>
-            <div className="wb-file"><span className="wb-file-icon" aria-hidden="true">↥</span><div><strong>{ipa ? ipa.split(/[\\/]/).pop() : t("wb.file_pick")}</strong><p>{ipa ? t("wb.file_chosen") : t("wb.file_hint")}</p></div><button disabled={busy !== null} onClick={async () => { try { const path = await openFileDialog({ multiple: false, filters: [{ name: t("wb.file_filter"), extensions: ["ipa"] }] }); if (typeof path === "string") { setIpa(path); setInstallState("idle"); setInstallError(""); } } catch (error) { setInstallError(message(error)); } }}>{ipa ? t("wb.btn_change") : t("wb.btn_pick")}</button></div>
+            <div className="wb-file"><span className="wb-file-icon" aria-hidden="true">↥</span><div><strong>{ipa ? (build !== null ? t("wb.file_cyber", { build }) : ipa.split(/[\\/]/).pop()) : t("wb.file_pick")}</strong><p>{ipa ? t("wb.file_chosen") : t("wb.file_hint")}</p></div><button disabled={busy !== null} onClick={async () => { try { const path = await openFileDialog({ multiple: false, filters: [{ name: t("wb.file_filter"), extensions: ["ipa"] }] }); if (typeof path === "string") { setIpa(path); setBuild(null); setInstallState("idle"); setInstallError(""); } } catch (error) { setInstallError(message(error)); } }}>{ipa ? t("wb.btn_change") : t("wb.btn_pick")}</button></div>
             {usb && <p className="wb-note">{t("wb.wifi_speed_hint")}</p>}
             <div className="wb-install-footer"><div><strong>{installState === "validating" ? t("wb.inst_validating") : installState === "installing" ? t("wb.inst_installing") : t("wb.inst_ready")}</strong><p>{t("wb.inst_note")}</p></div><button className="wb-primary" disabled={!ipa || !account || !device || busy !== null} onClick={() => void install()}>{busy === "install" ? t("wb.btn_install_busy") : t("wb.btn_install")}</button></div>
             {!account && <p className="wb-note">{t("wb.note_login")}</p>}
@@ -129,7 +146,7 @@ export default function App() {
           </section>
           <div className="wb-tools"><button disabled={!account || busy !== null} onClick={() => setCertificates(true)}>{t("wb.btn_certs")}</button><button disabled={busy !== null} onClick={() => setAdvanced(!advanced)}>{advanced ? t("wb.btn_settings_hide") : t("wb.btn_settings")}</button></div>
           {advanced && <Settings ensureSelectedDevice={() => Boolean(device)} setSelectedDevice={setDevice} platform={platform} shortcutLabel={(mac, windows) => platform === "mac" ? mac : windows} checkKeyring={checkKeyring} />}
-          <footer className="wb-attribution"><Trans i18nKey="wb.footer" components={{ l1: <button onClick={() => openLink("https://github.com/nab138/iloader")} />, l2: <button onClick={() => openLink("https://github.com/AndreySemjonov/iloader")} />, l3: <button onClick={() => openLink("https://github.com/oacevedo/xtool/tree/feat/experimental-watchos")} /> }} /></footer>
+          <footer className="wb-attribution"><button onClick={() => openLink(repo)}>WatchBridge</button> · <Trans i18nKey="wb.footer" components={{ l1: <button onClick={() => openLink("https://github.com/nab138/iloader")} />, l2: <button onClick={() => openLink("https://github.com/AndreySemjonov/iloader")} />, l3: <button onClick={() => openLink("https://github.com/oacevedo/xtool/tree/feat/experimental-watchos")} /> }} /></footer>
         </div>
       </div>
       <Modal isOpen={certificates} close={() => setCertificates(false)}><Certificates /></Modal>

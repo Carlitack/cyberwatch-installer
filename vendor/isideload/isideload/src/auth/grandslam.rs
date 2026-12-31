@@ -266,6 +266,13 @@ impl GrandSlam {
             "User-Agent",
             HeaderValue::from_str(&client_info.user_agent)?,
         );
+        // Sans ces trois-là, Apple refuse la connexion avant même le mot de passe (-20970, -29004).
+        headers.insert("X-Apple-Client-App-Name", HeaderValue::from_static("Xcode"));
+        headers.insert(
+            "X-Apple-I-Client-Bundle-Id",
+            HeaderValue::from_static("com.apple.dt.Xcode"),
+        );
+        headers.insert("X-Apple-I-SRL-NO", HeaderValue::from_static("C02000000000"));
         headers.insert(
             "X-Xcode-Version",
             HeaderValue::from_static("27.0 (27A5218g)"),
@@ -351,6 +358,20 @@ fn is_stale_identity_rejection(response: &Dictionary) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn every_request_introduces_itself_as_xcode() {
+        let info = AnisetteClientInfo {
+            client_info: "<MacBookPro17,1>".into(),
+            user_agent: "akd/1.0".into(),
+        };
+        for sms in [false, true] {
+            let headers = GrandSlam::base_headers(&info, sms).unwrap();
+            assert_eq!(headers["X-Apple-Client-App-Name"], "Xcode");
+            assert_eq!(headers["X-Apple-I-Client-Bundle-Id"], "com.apple.dt.Xcode");
+            assert_eq!(headers["X-Apple-I-SRL-NO"], "C02000000000");
+        }
+    }
 
     fn response_with_ec(ec: i64) -> Dictionary {
         let mut status = Dictionary::new();

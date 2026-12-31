@@ -8,6 +8,7 @@ mod sideload;
 mod pairing;
 #[macro_use]
 mod secure_storage;
+mod cyber;
 mod error;
 mod install_lock;
 mod install_progress;
@@ -131,6 +132,8 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            cyber::provided_app,
+            cyber::sign_in_servers,
             login_new,
             invalidate_account,
             logged_in_as,

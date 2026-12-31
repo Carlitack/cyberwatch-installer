@@ -16,21 +16,21 @@ pub(crate) fn show(app: &AppHandle) -> Result<(), String> {
 }
 fn tray_label(status: &Status) -> &'static str {
     if status.exit_pending {
-        "WatchBridge: waiting for active work before exit"
+        "CYBER WATCH Installateur: waiting for active work before exit"
     } else if status.running && status.settings.paused {
-        "WatchBridge: pausing after current renewal"
+        "CYBER WATCH Installateur: pausing after current renewal"
     } else if status.running {
-        "WatchBridge: renewal running"
+        "CYBER WATCH Installateur: renewal running"
     } else if !status.available {
-        "WatchBridge: renewal host unavailable"
+        "CYBER WATCH Installateur: renewal host unavailable"
     } else if !status.settings.opted_in {
-        "WatchBridge: phone renewal is off"
+        "CYBER WATCH Installateur: phone renewal is off"
     } else if status.settings.paused {
-        "WatchBridge: phone renewals paused"
+        "CYBER WATCH Installateur: phone renewals paused"
     } else if status.notice.is_some() {
-        "WatchBridge: review renewal status"
+        "CYBER WATCH Installateur: review renewal status"
     } else {
-        "WatchBridge: waiting for the next eligible check"
+        "CYBER WATCH Installateur: waiting for the next eligible check"
     }
 }
 impl NativeSurface<'_> {
@@ -44,7 +44,7 @@ impl NativeSurface<'_> {
                 .map_err(|_| "Unable to create the tray menu.".to_string())
         };
         let state = item("renewal-status", label, false)?;
-        let open = item("renewal-open", "Open WatchBridge", true)?;
+        let open = item("renewal-open", "Open CYBER WATCH Installateur", true)?;
         let pause = item(
             "renewal-pause",
             "Pause renewals",
@@ -55,7 +55,7 @@ impl NativeSurface<'_> {
             "Resume renewals",
             usable && status.settings.paused,
         )?;
-        let quit = item("renewal-quit", "Quit WatchBridge", !status.exit_pending)?;
+        let quit = item("renewal-quit", "Quit CYBER WATCH Installateur", !status.exit_pending)?;
         let menu = Menu::with_items(app, &[&state, &open, &pause, &resume, &quit])
             .map_err(|_| "Unable to create the tray menu.")?;
         Ok((menu, label))
@@ -104,17 +104,17 @@ impl Surface for NativeSurface<'_> {
     fn unminimize(&mut self) -> Result<(), String> {
         self.window()?
             .unminimize()
-            .map_err(|_| "Unable to restore the minimized window. Try Open WatchBridge again.".into())
+            .map_err(|_| "Unable to restore the minimized window. Try Open CYBER WATCH Installateur again.".into())
     }
     fn show(&mut self) -> Result<(), String> {
         self.window()?
             .show()
-            .map_err(|_| "Unable to show the window. Try Open WatchBridge again.".into())
+            .map_err(|_| "Unable to show the window. Try Open CYBER WATCH Installateur again.".into())
     }
     fn focus(&mut self) -> Result<(), String> {
         self.window()?
             .set_focus()
-            .map_err(|_| "Unable to focus the window. Try Open WatchBridge again.".into())
+            .map_err(|_| "Unable to focus the window. Try Open CYBER WATCH Installateur again.".into())
     }
     fn hide(&mut self) -> Result<(), String> {
         self.0
@@ -163,7 +163,7 @@ pub(crate) fn refresh_tray(app: &AppHandle) {
                 .0
                 .lock()
                 .unwrap()
-                .notice("Unable to refresh tray status; open WatchBridge to review it.".into());
+                .notice("Unable to refresh tray status; open CYBER WATCH Installateur to review it.".into());
         }
     }
 }
@@ -220,9 +220,9 @@ pub async fn configure_renewal_desktop(app: AppHandle, close_to_tray: bool) -> R
     let ui = app.clone();
     app.run_on_main_thread(move || {
         let result = if crate::install_lock::exiting() {
-            Err("WatchBridge is waiting to exit".into())
+            Err("CYBER WATCH Installateur is waiting to exit".into())
         } else if close_to_tray && !super::management::execution_available() {
-            Err("Keeping WatchBridge in the tray is unavailable".into())
+            Err("Keeping CYBER WATCH Installateur in the tray is unavailable".into())
         } else {
             ui.state::<DesktopState>()
                 .0
@@ -269,10 +269,10 @@ pub async fn configure_renewal_startup(app: AppHandle, enabled: bool) -> Result<
     let ui = app.clone();
     app.run_on_main_thread(move || {
         let result = if crate::install_lock::exiting() {
-            Err("WatchBridge is waiting to exit".into())
+            Err("CYBER WATCH Installateur is waiting to exit".into())
         } else if !ui.state::<Host>().snapshot().available {
             Err(
-                "The renewal host is unavailable or already open. Use the existing WatchBridge window."
+                "The renewal host is unavailable or already open. Use the existing CYBER WATCH Installateur window."
                     .into(),
             )
         } else {

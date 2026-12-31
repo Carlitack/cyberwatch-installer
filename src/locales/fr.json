@@ -65,6 +65,7 @@
     "new_login": "Nouvelle connexion",
     "email_placeholder": "Email de l'ID Apple...",
     "password_placeholder": "Mot de passe de l'ID Apple...",
+    "show_password": "Afficher le mot de passe",
     "save_credentials": "Enregistrer les identifiants",
     "enter_email_password": "Veuillez saisir l'email et le mot de passe.",
     "valid_email": "Veuillez saisir une adresse email valide.",
@@ -75,7 +76,7 @@
     "valid_6digit": "Veuillez saisir un code valide à 6 chiffres.",
     "submit": "Soumettre",
     "max_certs_title": "Nombre maximum de certificats atteint",
-    "max_certs_desc": "iloader révoquera vos certificats existants et en générera un nouveau.",
+    "max_certs_desc": "Votre compte Apple ne peut pas créer un certificat de plus. N'en révoquez un que si vous ne vous servez plus des apps signées avec lui.",
     "hide_certificate_list": "Masquer la liste des certificats",
     "choose_what_to_revoke": "Choisir quoi révoquer",
     "continue": "Continuer",
@@ -90,14 +91,14 @@
     "two_factor_send_sms": "Envoyer un SMS",
     "two_factor_no_numbers": "Aucun numéro de confiance n’est disponible pour cette connexion. Renvoyez la demande aux appareils ou annulez et réessayez.",
     "two_factor_action_failed": "Impossible d’envoyer la réponse de vérification. Réessayez.",
-    "two_factor_listener_failed": "Impossible de préparer la connexion. Redémarrez WatchBridge.",
+    "two_factor_listener_failed": "Impossible de préparer la connexion. Redémarrez CYBER WATCH Installateur.",
     "two_factor_choose_phone": "Choisissez un numéro, puis sélectionnez Envoyer un SMS.",
     "two_factor_current_phone": "Réception des codes",
     "two_factor_sent_to": "Numéro de vérification par SMS : {{number}}",
     "two_factor_no_prompt": "Si aucune demande n'apparaît sur vos appareils, annulez cette fenêtre et réessayez : le compte demande peut-être une autre méthode de vérification."
   },
   "device": {
-    "title": "iDevice",
+    "title": "iPhone",
     "loading_devices": "Chargement des appareils...",
     "no_devices_found": "Aucun appareil trouvé",
     "found_device": "Appareil trouvé",
@@ -212,7 +213,7 @@
     "stored_rppairing_deleted_success": "Jumelage enregistré supprimé avec succès !",
     "failed_delete_stored_rppairing": "Échec de la suppression du jumelage enregistré",
     "dont_use_keyring": "Ne pas utiliser le trousseau",
-    "dont_use_keyring_message": "Cela rend iloader moins sécurisé en stockant les fichiers de jumelage, l'état d'Anisette et les certificats sur le disque. N'activez ceci que si le stockage par défaut via le trousseau ne fonctionne pas et que vous comprenez les risques encourus.",
+    "dont_use_keyring_message": "Cela rend le programme moins sécurisé en stockant les fichiers de jumelage, l'état d'Anisette et les certificats sur le disque. N'activez ceci que si le stockage par défaut via le trousseau ne fonctionne pas et que vous comprenez les risques encourus.",
     "export_logs": "Exporter les journaux",
     "export_logs_failed": "Impossible d'exporter les journaux",
     "export_logs_success": "{{files}} fichier(s) exporté(s) ({{size}} Ko) vers {{path}}"
@@ -234,9 +235,8 @@
         "Rendez-vous sur ((link:https://iforgot.apple.com/)) pour déverrouiller votre compte."
       ],
       "auth": [
-        "Vérifiez que vos identifiants sont corrects et réessayez, même s'ils semblaient corrects.",
-        "Si le problème persiste, essayez d'utiliser un autre identifiant Apple.",
-        "La 2FA par clé de sécurité n'est pas prise en charge. Si possible, utilisez un identifiant Apple sans 2FA ou avec la 2FA par appareil de confiance."
+        "N'enchaînez pas les essais : après plusieurs refus, Apple peut bloquer le compte.",
+        "Les clés de sécurité physiques ne sont pas prises en charge : utilisez la validation par un appareil de confiance ou par SMS."
       ],
       "download": [
         "Téléchargez SideStore manuellement depuis ((link:https://github.com/SideStore/SideStore/releases)) et utilisez le bouton \"Importer IPA\" pour l'installer."
@@ -297,7 +297,7 @@
         "Les applications expirées comptent toujours dans la limite de 3 applications."
       ]
     },
-    "support_message": "Si le problème persiste, appuyez sur « Copier dans le presse-papiers » et ouvrez un <github>ticket GitHub</github> avec l’erreur copiée."
+    "support_message": "Si le problème persiste, appuyez sur « Copier dans le presse-papiers » et collez le texte dans votre conversation avec Claude."
   },
   "update": {
     "new_version_available": "Une nouvelle version est disponible : {{version}}. Voulez-vous mettre à jour ?",
@@ -315,7 +315,7 @@
     "catalog_busy": "Installation en cours. La liste sera mise à jour une fois terminée.",
     "close_details": "Fermer les détails",
     "confirm_remove": "Retirer la configuration",
-    "consent": "Installez une application iPhone et renouvelez-la automatiquement en Wi-Fi avec votre compte enregistré. Gardez WatchBridge actif et votre PC éveillé.",
+    "consent": "Installez une application iPhone et renouvelez-la automatiquement en Wi-Fi avec votre compte enregistré. Gardez CYBER WATCH Installateur actif et votre PC éveillé.",
     "details": "Voir les détails",
     "details_for": "Détails pour {{app}}",
     "empty": "Aucune application gérée pour l'instant",
@@ -341,8 +341,8 @@
     "requirements": "Connectez-vous et sélectionnez votre iPhone en Wi-Fi pour installer une nouvelle application.",
     "resume": "Reprendre",
     "settings_details": "Paramètres de renouvellement et dépannage",
-    "startup": "Lancer WatchBridge dans la zone de notification à l'ouverture de ma session Windows",
-    "startup_hint": "Utilise cette copie de WatchBridge. Vos paramètres de renouvellement et de pause restent inchangés. Windows peut retarder le démarrage ; vérifiez les paramètres de démarrage de Windows s'il ne se lance pas.",
+    "startup": "Lancer CYBER WATCH Installateur dans la zone de notification à l'ouverture de ma session Windows",
+    "startup_hint": "Utilise cette copie de CYBER WATCH Installateur. Vos paramètres de renouvellement et de pause restent inchangés. Windows peut retarder le démarrage ; vérifiez les paramètres de démarrage de Windows s'il ne se lance pas.",
     "startup_read_failed": "Impossible de lire l'état du démarrage Windows. Les autres contrôles de renouvellement restent disponibles.",
     "subtitle": "Installez une fois. Gardez le renouvellement des applications de votre choix.",
     "team": "Équipe de signature",
@@ -370,12 +370,12 @@
       "attention": "À vérifier",
       "incomplete": "Configuration à revoir"
     },
-    "waiting_explanation": "Le téléphone était verrouillé ou injoignable avant la connexion. WatchBridge réessaiera à la prochaine vérification prévue, tant que votre PC est allumé et que le renouvellement automatique est activé. Déverrouiller le téléphone ne relance pas la tentative tout de suite.",
+    "waiting_explanation": "Le téléphone était verrouillé ou injoignable avant la connexion. CYBER WATCH Installateur réessaiera à la prochaine vérification prévue, tant que votre PC est allumé et que le renouvellement automatique est activé. Déverrouiller le téléphone ne relance pas la tentative tout de suite.",
     "waiting_paused": "Le téléphone était verrouillé ou injoignable avant la connexion. Les nouvelles tentatives automatiques sont en pause ; reprenez le renouvellement pour autoriser les vérifications prévues."
   },
   "renewal": {
     "attempt_stage": "Dernière activité de renouvellement",
-    "close_to_tray": "Garder WatchBridge actif dans la zone de notification quand je ferme la fenêtre",
+    "close_to_tray": "Garder CYBER WATCH Installateur actif dans la zone de notification quand je ferme la fenêtre",
     "previous_failure": "Historique des échecs enregistrés",
     "session_stage_label": "Étape du compte enregistré",
     "session_stage": {
@@ -434,7 +434,7 @@
       "InstallingWatch": "Installation sur la montre lancée ; résultat en attente",
       "Complete": "Renouvellement terminé"
     },
-    "tray_enabled_hint": "X masque seulement la fenêtre quand la zone de notification est disponible. Clic droit sur l'icône WatchBridge de la zone de notification pour Ouvrir WatchBridge, Mettre en pause ou reprendre les renouvellements, ou Quitter WatchBridge. Quitter attend la fin du travail en cours et affiche son état. Réduire utilise toujours la barre des tâches. Ouvrir WatchBridge vous-même affiche sa fenêtre.",
+    "tray_enabled_hint": "X masque seulement la fenêtre quand la zone de notification est disponible. Clic droit sur l'icône CYBER WATCH Installateur de la zone de notification pour Ouvrir CYBER WATCH Installateur, Mettre en pause ou reprendre les renouvellements, ou Quitter CYBER WATCH Installateur. Quitter attend la fin du travail en cours et affiche son état. Réduire utilise toujours la barre des tâches. Ouvrir CYBER WATCH Installateur vous-même affiche sa fenêtre.",
     "tray_disabled_hint": "X quitte une fois le travail en cours terminé. La réduction dans la zone de notification reste désactivée tant que vous ne la choisissez pas explicitement. Cette préférence n'active ni les renouvellements ni le démarrage avec Windows."
   },
   "wifi": {
@@ -595,7 +595,7 @@
     "close": "Fermer",
     "explanation": "Gardez cet appareil sélectionné connecté en USB. Cela renouvelle le jumelage de cet ordinateur avec le téléphone et active les connexions Wi-Fi. Les installations d'applications existantes et les données RemotePairing distinctes sont conservées.",
     "open": "Réparer le jumelage Wi-Fi…",
-    "phonePrompt": "Déverrouillez le téléphone. Si demandé, touchez « Faire confiance » et saisissez le code sur le téléphone. WatchBridge ne demande jamais le code de votre téléphone.",
+    "phonePrompt": "Déverrouillez le téléphone. Si demandé, touchez « Faire confiance » et saisissez le code sur le téléphone. CYBER WATCH Installateur ne demande jamais le code de votre téléphone.",
     "requestFailed": "Aucun résultat de réparation fiable n'a été reçu. Le jumelage a peut-être changé. La sélection d'appareil a été effacée ; vérifiez la connexion USB et resélectionnez le téléphone avant de continuer.",
     "retryLimit": "La nouvelle tentative n'a pas abouti au jumelage. Fermez cette boîte de dialogue et vérifiez le téléphone avant de lancer une autre réparation.",
     "target": "Appareil USB à réparer",
@@ -603,7 +603,7 @@
     "start": "Réparer le jumelage par USB",
     "retry": "J'ai accepté « Se fier » : réessayer une fois",
     "working": "Demande de jumelage et vérification de la connexion USB. Une demande déjà envoyée au téléphone doit aboutir ou expirer avant que cette fenêtre puisse se fermer.",
-    "stopping": "Annulation demandée. Si le téléphone accepte le jumelage, WatchBridge doit enregistrer le nouveau dossier avant de s'arrêter. En attente du résultat…",
+    "stopping": "Annulation demandée. Si le téléphone accepte le jumelage, CYBER WATCH Installateur doit enregistrer le nouveau dossier avant de s'arrêter. En attente du résultat…",
     "saved": "Le nouveau dossier de jumelage a été enregistré et relu, mais la vérification USB ou les réglages Wi-Fi n'ont pas abouti. Reconnectez et resélectionnez l'appareil USB avant de continuer.",
     "saveUnconfirmed": "Le téléphone a accepté le jumelage, mais l'enregistrement ou l'actualisation du dossier de l'ordinateur n'a pas pu être confirmé. La sélection de l'appareil a été effacée. Gardez l'USB branché et vérifiez le jumelage avant d'installer ou d'exporter.",
     "status": {
@@ -645,14 +645,14 @@
       "speed": "{{speed}} KiB/s"
     },
     "wifi_speed_hint": "Nous recommandons d’activer le Wi-Fi de l’iPhone pour accélérer l’installation.",
-    "header_sub": "Assistant Apple Watch",
+    "header_sub": "Installateur pour iPhone et Apple Watch",
     "repo_link": "Projet et code source ↗",
     "open_link_failed": "Impossible d'ouvrir le lien",
-    "eyebrow": "Commencer ici",
-    "intro": "Préparez le mode développeur grâce à un iPhone jumelé et installez votre app sur la montre.",
+    "eyebrow": "Un seul programme",
+    "intro": "Branchez l'iPhone, connectez-vous, installez. L'app est déjà fournie, et vos scans sont gardés.",
     "sidebar_note": "Préparer le mode développeur ne demande pas d'identifiant Apple. Connectez-vous seulement pour signer et installer.",
-    "s1_title": "Préparer le mode développeur",
-    "s1_sub": "Faites apparaître l'interrupteur, puis activez-le sur la montre.",
+    "s1_title": "Préparer la montre",
+    "s1_sub": "Une seule fois. Si le mode développeur est déjà activé sur la montre, jumelez-la puis passez à la suite.",
     "status_on": "Activé, confirmé",
     "status_wait": "En attente de vérification",
     "s1_step1": "Branchez l'iPhone jumelé en USB, déverrouillez-le et faites confiance à cet ordinateur.",
@@ -665,15 +665,15 @@
     "btn_check": "Vérifier à nouveau",
     "btn_check_busy": "Vérification…",
     "note_usb": "Sélectionnez d'abord la connexion USB de l'iPhone à gauche.",
-    "res_on": "La montre indique que le mode développeur est activé. Vous pouvez importer l'IPA.",
+    "res_on": "La montre indique que le mode développeur est activé. Vous pouvez installer CYBER WATCH.",
     "res_revealed": "La demande d'interrupteur a été acceptée. Activez-le, redémarrez et confirmez sur la montre, puis cliquez sur « Vérifier à nouveau ».",
     "res_paired": "Confiance établie. Si le mode développeur n'apparaît pas dans les réglages de la montre, cliquez sur « Afficher l'interrupteur du mode développeur ».",
     "res_found": "Montre jumelée trouvée. Cliquez d'abord sur « Jumeler la montre » pour ouvrir cette session.",
     "note_program": "L'app demande seulement que l'interrupteur apparaisse ; c'est vous qui l'activez, redémarrez et confirmez sur la montre. Après un redémarrage de cette app, reconfigurez la session de la montre.",
-    "s2_title": "Installer l'app sur la montre",
-    "s2_sub": "Importez l'IPA d'origine qui contient l'app iPhone et son app pour la montre.",
+    "s2_title": "Installer CYBER WATCH",
+    "s2_sub": "Sur l'iPhone et sur la montre, en une fois. À refaire tous les 7 jours avec un compte Apple gratuit.",
     "file_pick": "Choisissez votre fichier IPA",
-    "file_chosen": "Fichier sélectionné, pas encore installé",
+    "file_chosen": "Prête à installer",
     "file_hint": "Cette version prend en charge les apps pour montre intégrées à une app iPhone ; les paquets réservés à la montre ne sont pas encore pris en charge.",
     "file_filter": "Paquet d'app",
     "btn_change": "Changer de fichier",
@@ -686,14 +686,17 @@
     "btn_install_busy": "Installation…",
     "note_login": "Connectez-vous d'abord avec votre identifiant Apple à gauche.",
     "done_title": "Installation terminée",
-    "done_body": "Ouvrez vous-même l'app sur l'Apple Watch et vérifiez qu'elle fonctionne. Une installation terminée ne prouve pas que l'app se lance.",
+    "done_body": "Ouvrez CYBER WATCH sur l'iPhone, puis sur la montre.",
     "usb_fail_summary": "L'installation par USB a échoué, ou besoin d'une connexion réseau ?",
     "usb_fail_body": "L'installation Wi-Fi / RSD d'origine est conservée. Utilisez d'abord la configuration Wi-Fi dans la carte de l'appareil USB, puis installez par la connexion réseau ; l'étape 1 (préparation du mode développeur) demande toujours l'USB. Chaque version du système doit être vérifiée sur l'appareil.",
     "btn_certs": "Gérer les certificats de signature",
     "btn_settings_hide": "Masquer les réglages et journaux",
     "btn_settings": "Réglages et journaux",
-    "headline": "Un ordinateur,<br />votre montre connectée.",
-    "footer": "Projet communautaire indépendant, basé sur <l1>nab138 / iLoader</l1>, <l2>le fork d'Andrey</l2>, la contribution de Rzbck à l'installation sur la montre et <l3>oacevedo / xtool</l3>. Pas une version officielle des projets d'origine."
+    "headline": "Votre app,<br />sur l'iPhone et la montre.",
+    "footer": "Projet communautaire indépendant, basé sur <l1>nab138 / iLoader</l1>, <l2>le fork d'Andrey</l2>, la contribution de Rzbck à l'installation sur la montre et <l3>oacevedo / xtool</l3>. Pas une version officielle des projets d'origine.",
+    "server_ready": "Connexion à Apple prête",
+    "server_down": "Aucun serveur de connexion ne répond. Vérifiez Internet, ou coupez votre VPN.",
+    "file_cyber": "CYBER WATCH, version {{build}}"
   },
   "err": {
     "watch_denied_retry": "La montre a refusé la demande de confiance. Confirmez-la sur la montre et réessayez.",
@@ -728,6 +731,8 @@
     "cert_limit_or_pending": "Apple a refusé de délivrer un nouveau certificat : cet identifiant Apple a atteint sa limite de certificats, ou a encore une demande en attente. Révoquez un certificat existant et réessayez.",
     "cert_pending_request": "Cet identifiant Apple a une demande de certificat jamais terminée. Elle expire en général sous 24 heures ; d'ici là, Apple ne délivrera pas de nouveau certificat. Un autre outil de sideload peut la supprimer plus tôt.",
     "cert_not_on_team": "Le certificat à révoquer n'appartient pas à cette équipe en tant que certificat iOS, donc Apple a refusé. Révoquez-le avec un autre outil, ou attendez qu'il expire.",
+    "wrong_password": "Apple refuse cette adresse ou ce mot de passe (code -20101 ou -22406). Cochez « Afficher le mot de passe » pour le relire. C'est celui de votre compte Apple, pas le code de l'iPhone ni celui de Windows. Après quelques refus, Apple peut bloquer le compte : en cas de doute, vérifiez-le d'abord sur account.apple.com.",
+    "program_refused": "Apple a refusé la connexion avant même de regarder votre mot de passe (code -20970 ou -29004) : il n'est sans doute pas en cause. Apple n'accepte plus la façon dont ce programme se présente. Ne réessayez pas : il faut une version plus récente de CYBER WATCH Installateur.",
     "apple_token_unavailable": "Apple refuse pour l'instant de délivrer le jeton développeur. Connectez-vous sur developer.apple.com avec cet identifiant Apple et acceptez les éventuelles conditions, ou attendez quelques heures et réessayez."
   }
 }

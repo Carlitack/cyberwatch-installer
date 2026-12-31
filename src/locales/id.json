@@ -245,8 +245,12 @@
         "Pastikan perangkat Anda terhubung dengan benar ke komputer.",
         "Cabut dan sambungkan kembali perangkat. Jika masalah masih berlanjut, coba port USB dan kabel yang berbeda."
       ],
-      "not_logged_in": ["Masuk ke Apple ID Anda terlebih dahulu."],
-      "no_device_selected": ["Pilih perangkat sebelum melanjutkan."],
+      "not_logged_in": [
+        "Masuk ke Apple ID Anda terlebih dahulu."
+      ],
+      "no_device_selected": [
+        "Pilih perangkat sebelum melanjutkan."
+      ],
       "anisette": [
         "Pastikan komputer Anda terhubung ke internet.",
         "Ubah server anisette Anda. Coba beberapa server yang berbeda.",

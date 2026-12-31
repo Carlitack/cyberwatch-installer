@@ -90,7 +90,7 @@
     "two_factor_send_sms": "Enviar SMS",
     "two_factor_no_numbers": "Nenhum número confiável está disponível para este login. Reenvie a solicitação aos dispositivos ou cancele e tente novamente.",
     "two_factor_action_failed": "Não foi possível enviar a resposta de verificação. Tente novamente.",
-    "two_factor_listener_failed": "Não foi possível preparar o login. Reinicie o WatchBridge.",
+    "two_factor_listener_failed": "Não foi possível preparar o login. Reinicie o CYBER WATCH Installateur.",
     "two_factor_choose_phone": "Escolha um número e selecione Enviar SMS.",
     "two_factor_current_phone": "Recebendo códigos",
     "two_factor_sent_to": "Número de verificação por SMS: {{number}}"
@@ -262,8 +262,12 @@
         "Certifique-se que seu dispositivo está conectado ao computador.",
         "Desconecte e reconecte o dispositivo. Se o problema persistir, procure outras entradas e cabos USB."
       ],
-      "not_logged_in": ["Registre-se no seu Apple ID primeiro."],
-      "no_device_selected": ["Selecione um dispositivo antes de continuar."],
+      "not_logged_in": [
+        "Registre-se no seu Apple ID primeiro."
+      ],
+      "no_device_selected": [
+        "Selecione um dispositivo antes de continuar."
+      ],
       "anisette": [
         "Certifique-se que seu computador está conectado à internet.",
         "Mude seu servidor Anisette. Tente quantos você precisar.",
@@ -310,7 +314,7 @@
     "catalog_busy": "Instalação em andamento. A lista será atualizada quando terminar.",
     "close_details": "Fechar detalhes",
     "confirm_remove": "Remover configuração",
-    "consent": "Instale um app do iPhone e renove-o automaticamente pelo Wi-Fi usando sua conta salva. Mantenha o WatchBridge em execução e o PC acordado.",
+    "consent": "Instale um app do iPhone e renove-o automaticamente pelo Wi-Fi usando sua conta salva. Mantenha o CYBER WATCH Installateur em execução e o PC acordado.",
     "details": "Ver detalhes",
     "details_for": "Detalhes de {{app}}",
     "empty": "Ainda não há apps gerenciados",
@@ -336,8 +340,8 @@
     "requirements": "Entre na sua conta e selecione seu iPhone pelo Wi-Fi para instalar um novo app.",
     "resume": "Retomar",
     "settings_details": "Configurações de renovação e solução de problemas",
-    "startup": "Iniciar o WatchBridge na bandeja ao entrar no Windows",
-    "startup_hint": "Usa esta cópia do WatchBridge. Suas configurações de renovação e pausa permanecem inalteradas. O Windows pode atrasar a inicialização; verifique as configurações de Inicialização do Windows se ele não abrir.",
+    "startup": "Iniciar o CYBER WATCH Installateur na bandeja ao entrar no Windows",
+    "startup_hint": "Usa esta cópia do CYBER WATCH Installateur. Suas configurações de renovação e pausa permanecem inalteradas. O Windows pode atrasar a inicialização; verifique as configurações de Inicialização do Windows se ele não abrir.",
     "startup_read_failed": "Não foi possível ler o status de inicialização do Windows. Os outros controles de renovação continuam disponíveis.",
     "subtitle": "Instale uma vez. Mantenha os apps escolhidos renovados.",
     "team": "Equipe de assinatura",
@@ -351,7 +355,7 @@
   },
   "renewal": {
     "attempt_stage": "Última atividade de renovação",
-    "close_to_tray": "Manter o WatchBridge em execução na bandeja ao fechar a janela",
+    "close_to_tray": "Manter o CYBER WATCH Installateur em execução na bandeja ao fechar a janela",
     "previous_failure": "Histórico de falhas registrado",
     "session_stage_label": "Etapa da conta salva"
   },
@@ -388,7 +392,7 @@
     "close": "Fechar",
     "explanation": "Mantenha o dispositivo selecionado conectado por USB. Isso renova o pareamento deste computador com o telefone e habilita conexões Wi-Fi. As instalações de apps existentes e os dados separados do RemotePairing são mantidos.",
     "open": "Reparar pareamento Wi-Fi…",
-    "phonePrompt": "Desbloqueie o telefone. Se solicitado, toque em Confiar e digite o código no telefone. O WatchBridge nunca pede o código do seu telefone.",
+    "phonePrompt": "Desbloqueie o telefone. Se solicitado, toque em Confiar e digite o código no telefone. O CYBER WATCH Installateur nunca pede o código do seu telefone.",
     "requestFailed": "Nenhum resultado confiável do reparo foi recebido. O pareamento pode ter mudado. A seleção de dispositivo foi limpa; verifique a conexão USB e selecione o telefone novamente antes de continuar.",
     "retryLimit": "A nova tentativa não concluiu o pareamento. Feche esta janela e verifique o telefone antes de iniciar outro reparo.",
     "target": "Dispositivo USB para reparar",
