@@ -1,3 +1,4 @@
+#![allow(deprecated)] // settings keyed by bundle identifier; the Watch profiles rely on it
 use std::collections::BTreeMap;
 
 use apple_codesign::{
@@ -79,13 +80,7 @@ where
         callback(0.5).await;
     }
 
-    // apple-codesign currently discovers nested bundles under Frameworks/ and
-    // PlugIns/, but not embedded watchOS applications under Watch/.
-    // Sign each Watch app explicitly first so it receives its own provisioning
-    // profile, entitlements, executable signature, and _CodeSignature.
-    for watch_app in app.bundle.watch_apps() {
-        sign_bundle(&watch_app.bundle_dir, &settings)?;
-    }
-
+    // Every nested app, extension and framework is signed innermost first, Watch
+    // apps included, each with the profile registered for its own identifier.
     Ok(sign_bundle(&app.bundle.bundle_dir, &settings)?)
 }

@@ -677,7 +677,7 @@ impl AppleAccount {
             if error.code == "-21669" {
                 // Incorrect Verification Code, let the user try again
                 warn!("SMS verification failed");
-                self.last_error = format!("{} - {}", error.title, error.message).into();
+                self.last_error = format!("{} - {}", error.code, error.message).into();
                 return Ok(LoginState::NeedsSMS2FAVerification(id));
             }
 

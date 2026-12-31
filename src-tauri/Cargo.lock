@@ -104,14 +104,16 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "330a5ed07fa54e4702c9d6c4174f74427fc0ef6e214bbd677ae50a5099946470"
 
 [[package]]
-name = "apple-codesign"
-version = "0.1.0"
-source = "git+https://github.com/nab138/apple-crates#5da0b8df9b202434b1eff2700059b1ee142592ac"
+name = "apple-codesign-quick"
+version = "0.2.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1003eba3147ba9930d3913bd2c3c14385b71ac5b1f2ccbc5e973d4d852ff9f71"
 dependencies = [
  "byteorder",
  "cms 0.2.3",
  "const-oid 0.9.6",
  "der 0.7.10",
+ "macho-ac",
  "memmap2",
  "pem-rfc7468 0.7.0",
  "plist",
@@ -2675,9 +2677,9 @@ dependencies = [
 
 [[package]]
 name = "iloader"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
- "apple-codesign",
+ "apple-codesign-quick",
  "chrono",
  "futures",
  "idevice",
@@ -2707,6 +2709,7 @@ dependencies = [
  "tracing",
  "tracing-appender",
  "tracing-subscriber",
+ "uuid",
  "winreg",
  "zip 8.6.0",
 ]
@@ -2794,7 +2797,7 @@ version = "0.3.17"
 dependencies = [
  "aes 0.9.3",
  "aes-gcm",
- "apple-codesign",
+ "apple-codesign-quick",
  "async-trait",
  "base64 0.22.1",
  "cbc 0.2.1",
@@ -3229,6 +3232,16 @@ name = "lru-slab"
 version = "0.1.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "112b39cec0b298b6c1999fee3e31427f74f676e4cb9879ed1a121b43661a4154"
+
+[[package]]
+name = "macho-ac"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4cceaab785285c00f8e7725c86b04407447231a4388e6d99943ddbdffd3ca48c"
+dependencies = [
+ "byteorder",
+ "thiserror 2.0.20",
+]
 
 [[package]]
 name = "markup5ever"

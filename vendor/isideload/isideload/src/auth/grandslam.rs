@@ -17,6 +17,7 @@ use crate::sideload::cert_identity::APPLE_ROOT;
 use crate::{SideloadError, anisette::AnisetteClientInfo, util::plist::PlistDataExtract};
 
 const URL_BAG: &str = "https://gsa.apple.com/grandslam/GsService2/lookup";
+const URL_BAG_ATTEMPTS: u32 = 3;
 
 /// GrandSlam status code: Apple rejects the OS version claimed by the client
 /// identity for the account ("A Mac with macOS version 10.13 or later…").
@@ -78,18 +79,19 @@ impl GrandSlam {
         base_headers: HeaderMap,
     ) -> Result<Dictionary, Report> {
         debug!("Fetching URL bag from GrandSlam");
-        let resp = client
-            .get(URL_BAG)
-            .headers(base_headers)
-            .send()
-            .await
-            .context("Failed to fetch URL Bag")?
-            .text()
-            .await
-            .context("Failed to read URL Bag response text")?;
-
-        let dict: Dictionary =
-            plist::from_bytes(resp.as_bytes()).context("Failed to parse URL Bag plist")?;
+        // Apple's gateway, or a proxy on the way, sometimes answers one request with
+        // an HTML 502/503. Asking again is harmless: nothing is sent.
+        let mut attempt = 1;
+        let dict = loop {
+            match Self::request_url_bag(client, base_headers.clone()).await {
+                Ok(dict) => break dict,
+                Err(error) if attempt == URL_BAG_ATTEMPTS => return Err(error),
+                Err(_) => warn!("Apple sign-in service unavailable (attempt {attempt})"),
+            }
+            attempt += 1;
+            #[cfg(not(feature = "wasm"))]
+            tokio::time::sleep(std::time::Duration::from_secs(1)).await;
+        };
         let urls = dict
             .get("urls")
             .and_then(|v| v.as_dictionary())
@@ -97,6 +99,24 @@ impl GrandSlam {
             .ok_or_else(|| report!("URL Bag plist missing 'urls' dictionary"))?;
 
         Ok(urls)
+    }
+
+    async fn request_url_bag(
+        client: &reqwest_middleware::ClientWithMiddleware,
+        headers: HeaderMap,
+    ) -> Result<Dictionary, Report> {
+        let body = client
+            .get(URL_BAG)
+            .headers(headers)
+            .send()
+            .await
+            .context("Failed to fetch URL Bag")?
+            .error_for_status()
+            .context("Failed to fetch URL Bag")?
+            .text()
+            .await
+            .context("Failed to fetch URL Bag")?;
+        Ok(plist::from_bytes(body.as_bytes()).context("Failed to parse URL Bag plist")?)
     }
 
     pub fn get_url(&self, key: &str) -> Result<String, Report> {

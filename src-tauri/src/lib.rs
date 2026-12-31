@@ -11,6 +11,7 @@ mod secure_storage;
 mod cyber;
 mod error;
 mod install_lock;
+mod ipa;
 mod install_progress;
 mod log_export;
 mod logging;
@@ -133,6 +134,8 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             cyber::sign_in_servers,
+            ipa::inspect_ipa,
+            device::open_apple_devices,
             login_new,
             invalidate_account,
             logged_in_as,

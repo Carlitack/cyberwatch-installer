@@ -7,7 +7,7 @@ use idevice::{
 use serde::Serialize;
 use tauri::{AppHandle, Manager, State};
 use tokio_util::sync::CancellationToken;
-mod persistence;
+pub(crate) mod persistence;
 
 use crate::{
     device::{DeviceInfo, DeviceInfoMutex, get_usbmuxd},

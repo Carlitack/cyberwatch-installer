@@ -131,3 +131,12 @@ renewal configurations are preserved. No automatic provider switching occurs.
   (`sideload/sideloader.rs`, `sideload/bundle.rs`), so iPads and phones without a Watch work.
 - `X-Apple-I-SRL-NO` is sent with sign-in requests (`auth/grandslam.rs`).
 - Helpers to check a stored signing key (`sideload/cert_identity.rs`).
+
+Version 1.2.0:
+
+- Signing uses the published `apple-codesign-quick` 0.2.1 (MPL-2.0) instead of a Git revision.
+- Ported from upstream isideload: ExtensionKit extensions (`867e4a4a`), Apple Development certificates no
+  longer listed as iOS ones (`aa13fece`).
+- The Watch part is left out on a device that cannot have a Watch, or when none is paired; a stale
+  `WKCompanionAppBundleIdentifier` is corrected; files are streamed during upload; the URL bag request checks
+  the HTTP status and is retried.

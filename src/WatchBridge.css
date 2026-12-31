@@ -138,3 +138,12 @@ fieldset.wb-card { padding: 20px; }
 .wb-app input::placeholder { color: #6e6e73; opacity: 1; }
 [data-sonner-toaster][data-sonner-theme] { --success-bg: #ffffff !important; --success-border: #d2d2d7 !important; --success-text: #1d1d1f !important; }
 [data-sonner-toast][data-type="success"] [data-icon] { color: #0071e3; }
+.wb-watch summary { cursor: pointer; margin-bottom: 0; }
+.wb-watch summary::after { content: "+"; font-size: 20px; color: #6e6e73; }
+.wb-watch[open] summary { margin-bottom: 22px; }
+.wb-watch[open] summary::after { content: "−"; }
+.wb-watch summary::-webkit-details-marker { display: none; }
+.wb-watch h2, .wb-watch summary { list-style: none; }
+.wb-app .device-help { font-size: 12px; line-height: 1.5; }
+.wb-app .device-help p { margin: 6px 0; color: #6e6e73; }
+.wb-app .device-meta { text-align: left; }

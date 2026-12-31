@@ -115,8 +115,9 @@ pub trait CertificatesApi {
                     if let Some(platform) = &cert_type.platform {
                         platform.to_lowercase() == "ios"
                     } else {
-                        // I don't know how consistently these field is populated because apple apis are stupid, and I don't want to break things so just assume
-                        true
+                        // An "Apple Development" certificate, not an iOS one: Apple
+                        // refuses to revoke it here.
+                        false
                     }
                 } else {
                     true

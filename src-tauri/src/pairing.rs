@@ -1,6 +1,7 @@
 use std::{
     collections::HashMap,
     sync::{Mutex, OnceLock},
+    time::Duration,
 };
 
 // used https://github.com/jkcoxson/idevice_pair/ as a guide
@@ -63,25 +64,88 @@ pub struct PairingAppInfo {
     pub path: String,
 }
 
+const TRUST_TIMEOUT: Duration = Duration::from_secs(120);
+
+async fn lockdown(provider: &dyn IdeviceProvider) -> Result<LockdownClient, AppError> {
+    LockdownClient::connect(provider).await.map_err(|e| {
+        AppError::DeviceComsWithMessage("Failed to connect to lockdown".into(), e.to_string())
+    })
+}
+
+/// Shows "Trust This Computer?" on the USB device, waits for the answer, and gives the
+/// record to Apple's service so that every other tool can use it too.
+async fn ask_for_trust(
+    device: &DeviceInfo,
+    provider: &dyn IdeviceProvider,
+) -> Result<idevice::pairing_file::PairingFile, AppError> {
+    let refused = |key: &str| AppError::LockdownPairing(key.into(), String::new());
+    let buid = crate::device::get_usbmuxd()
+        .await?
+        .get_buid()
+        .await
+        .map_err(|e| AppError::Usbmuxd("Failed to identify this computer".into(), e.to_string()))?;
+    let host_id = uuid::Uuid::new_v4().to_string().to_uppercase();
+    info!("Waiting for the device to trust this computer");
+    let record = tokio::time::timeout(TRUST_TIMEOUT, async {
+        loop {
+            let mut client = lockdown(provider).await?;
+            match client.pair(&host_id, &buid, Some("CYBER WATCH")).await {
+                Ok(record) => return Ok(record),
+                // Locked: the question only appears once it is unlocked.
+                Err(IdeviceError::PasswordProtected) => {
+                    tokio::time::sleep(Duration::from_secs(2)).await;
+                }
+                Err(IdeviceError::UserDeniedPairing) => return Err(refused("err.trust_denied")),
+                Err(e) => {
+                    return Err(AppError::LockdownPairing(
+                        "Failed to pair with the device".into(),
+                        e.to_string(),
+                    ));
+                }
+            }
+        }
+    })
+    .await
+    .map_err(|_| refused("err.trust_timeout"))??;
+    let bytes = record.clone().serialize().map_err(|e| {
+        AppError::LockdownPairing("Failed to serialize pairing file".into(), e.to_string())
+    })?;
+    crate::wifi_pairing::persistence::save(device, &bytes)
+        .await
+        .map_err(|_| refused("err.trust_not_saved"))?;
+    info!("The device trusts this computer");
+    Ok(record)
+}
+
 async fn generate_lockdown_plist(
     device: &DeviceInfo,
     provider: &dyn IdeviceProvider,
     usbmuxd: &mut UsbmuxdConnection,
 ) -> Result<plist::Value, AppError> {
-    let mut pairing_file = usbmuxd.get_pair_record(&device.udid).await.map_err(|e| {
-        AppError::LockdownPairing(
-            "Failed to get pairing record for device".into(),
-            e.to_string(),
-        )
-    })?;
-
+    let mut pairing_file = match usbmuxd.get_pair_record(&device.udid).await {
+        Ok(record) => record,
+        // First time on this computer: ask for trust instead of giving up.
+        Err(_) if device.connection_type == "USB" => ask_for_trust(device, provider).await?,
+        Err(e) => {
+            return Err(AppError::LockdownPairing(
+                "Failed to get pairing record for device".into(),
+                e.to_string(),
+            ));
+        }
+    };
     pairing_file.udid = Some(device.udid.clone());
 
-    let mut lc = LockdownClient::connect(provider).await.map_err(|e| {
-        AppError::DeviceComsWithMessage("Failed to connect to lockdown".into(), e.to_string())
-    })?;
-
-    lc.start_session(&pairing_file).await.map_err(|e| {
+    let mut lc = lockdown(provider).await?;
+    let mut session = lc.start_session(&pairing_file).await;
+    if matches!(session, Err(IdeviceError::InvalidHostID)) && device.connection_type == "USB" {
+        // The device forgot this computer (reset, or trust settings erased).
+        info!("The device no longer trusts this computer, asking again");
+        pairing_file = ask_for_trust(device, provider).await?;
+        pairing_file.udid = Some(device.udid.clone());
+        lc = lockdown(provider).await?;
+        session = lc.start_session(&pairing_file).await;
+    }
+    session.map_err(|e| {
         AppError::DeviceComsWithMessage("Failed to start lockdown session".into(), e.to_string())
     })?;
 

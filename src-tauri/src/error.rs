@@ -31,7 +31,7 @@ pub enum AppError {
     HouseArrest(String, String),
     #[error("{0}")]
     RemotePairing(String),
-    #[error("{0}: {1}")]
+    #[error("{0}{sep}{1}", sep = if .1.is_empty() { "" } else { ": " })]
     LockdownPairing(String, String),
     #[error("{0} canceled")]
     Canceled(String),
@@ -148,6 +148,7 @@ pub(crate) fn sign_in_error(report: Report) -> AppError {
     let mut anisette = false;
     let mut status = None;
     let mut timeout = false;
+    let mut apple = false;
     for cause in report.iter_reports() {
         if let Some(SideloadError::AuthWithMessage(code, _)) =
             cause.downcast_current_context::<SideloadError>()
@@ -172,6 +173,15 @@ pub(crate) fn sign_in_error(report: Report) -> AppError {
                     | "Anisette resync failed"
             )
         );
+        apple |= matches!(
+            cause.downcast_current_context::<&'static str>().copied(),
+            Some(
+                "Failed to fetch URL Bag"
+                    | "Failed to parse URL Bag plist"
+                    | "Failed to send grandslam request"
+                    | "Received error response from grandslam"
+            )
+        );
         if let Some(http) = cause.downcast_current_context::<reqwest::Error>() {
             status = http.status().map(|s| s.as_u16()).or(status);
             timeout |= http.is_timeout();
@@ -184,6 +194,8 @@ pub(crate) fn sign_in_error(report: Report) -> AppError {
     };
     if anisette {
         AppError::Anisette(format!("Anisette request failed{detail}"))
+    } else if apple && status.is_none_or(|code| code >= 500) {
+        AppError::Auth("err.apple_unreachable".into())
     } else {
         AppError::Auth(format!("Apple sign-in failed{detail}"))
     }
@@ -229,6 +241,16 @@ mod privacy_tests {
                 .to_string()
                 .contains("private")
         );
+    }
+
+    #[test]
+    fn an_unreachable_apple_is_not_called_a_bad_password() {
+        for context in ["Failed to fetch URL Bag", "Failed to parse URL Bag plist"] {
+            let report: Report = rootcause::report!("private").context(context).into();
+            assert!(
+                matches!(sign_in_error(report), AppError::Auth(m) if m == "err.apple_unreachable")
+            );
+        }
     }
 
     #[test]

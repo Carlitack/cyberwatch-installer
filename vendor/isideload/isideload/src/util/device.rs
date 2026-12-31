@@ -4,11 +4,21 @@ use rootcause::prelude::*;
 pub struct IdeviceInfo {
     pub name: String,
     pub udid: String,
+    /// "iPhone", "iPad", "iPod"... when the device says so.
+    pub class: Option<String>,
 }
 
 impl IdeviceInfo {
     pub fn new(name: String, udid: String) -> Self {
-        Self { name, udid }
+        Self {
+            name,
+            udid,
+            class: None,
+        }
+    }
+
+    pub fn is_not_an_iphone(&self) -> bool {
+        self.class.as_deref().is_some_and(|class| class != "iPhone")
     }
 
     pub async fn from_device(device: &impl IdeviceProvider) -> Result<Self, Report> {
@@ -39,6 +49,15 @@ impl IdeviceInfo {
             .ok_or_else(|| report!("Device UDID is not a string"))?
             .to_string();
 
-        Ok(Self::new(device_name, device_udid))
+        let class = lockdown
+            .get_value(Some("DeviceClass"), None)
+            .await
+            .ok()
+            .and_then(|value| value.as_string().map(str::to_string));
+
+        Ok(Self {
+            class,
+            ..Self::new(device_name, device_udid)
+        })
     }
 }

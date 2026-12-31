@@ -10,7 +10,7 @@ pub fn safe_log_metadata(metadata: &tracing::Metadata<'_>) -> bool {
     let protocol_dependency = [
         "idevice",
         "isideload",
-        "apple_codesign",
+        "apple_codesign_quick",
         "keyring",
         "hyper",
         "hyper_util",

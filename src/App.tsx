@@ -14,6 +14,7 @@ import { Certificates } from "./pages/Certificates";
 import { Settings } from "./pages/Settings";
 import { useAnisetteServer } from "./anisette";
 import { InstallProgress, validProgress, type InstallProgressUpdate } from "./components/InstallProgress";
+import { blocker, canHaveWatch, type IpaInfo } from "./compatibility";
 import { usePlatform } from "./PlatformContext";
 import "./App.css";
 import "./WatchBridge.css";
@@ -36,6 +37,8 @@ export default function App() {
   const [installStartedAt, setInstallStartedAt] = useState(0);
   const activeInstall = useRef<string | null>(null);
   const [ipa, setIpa] = useState<string | null>(null);
+  const [ipaInfo, setIpaInfo] = useState<IpaInfo | null>(null);
+  const [watchOpen, setWatchOpen] = useState(false);
   const [servers, setServers] = useState<number | null>(null);
   const [anisetteServer] = useAnisetteServer();
   const [version, setVersion] = useState("");
@@ -82,8 +85,20 @@ export default function App() {
     finally { inFlight.current = false; setBusy(null); }
   };
 
+  const pickIpa = async () => {
+    try {
+      const path = await openFileDialog({ multiple: false, filters: [{ name: t("wb.file_filter"), extensions: ["ipa"] }] });
+      if (typeof path !== "string") return;
+      setIpa(null); setIpaInfo(null); setInstallState("idle"); setInstallError("");
+      const info = await invoke<IpaInfo>("inspect_ipa", { path });
+      setIpa(path); setIpaInfo(info);
+      if (info.hasWatch) setWatchOpen(true);
+    } catch (error) { setInstallError(message(error)); }
+  };
+
+  const blocked = blocker(ipaInfo, device);
   const install = async () => {
-    if (!account || !device || !ipa || inFlight.current) return;
+    if (!account || !device || !ipa || blocked || inFlight.current) return;
     const requestId = `install-${Date.now()}-${crypto.getRandomValues(new Uint32Array(2)).join("-")}`;
     inFlight.current = true;
     setBusy("install"); setInstallError(""); setInstallState("validating");
@@ -121,7 +136,21 @@ export default function App() {
         </aside>
         <div className="wb-main">
           <section className="wb-card wb-step">
-            <div className="wb-step-heading"><span className="wb-step-number">01</span><div><h2>{t("wb.s1_title")}</h2><p>{t("wb.s1_sub")}</p></div><span className={`wb-status ${watch?.developerMode === true ? "is-ready" : ""}`}>{watch?.developerMode === true ? t("wb.status_on") : t("wb.status_wait")}</span></div>
+            <div className="wb-step-heading"><div><h2>{t("wb.s2_title")}</h2><p>{t("wb.s2_sub")}</p></div></div>
+            <div className="wb-file"><span className="wb-file-icon" aria-hidden="true">↥</span><div><strong>{ipa ? [ipaInfo?.name || ipa.split(/[\\/]/).pop(), ipaInfo?.version].filter(Boolean).join(" ") : t("wb.file_pick")}</strong><p>{!ipa ? t("wb.file_hint") : ipaInfo?.minimumOs ? t("wb.file_needs", { version: ipaInfo.minimumOs }) : t("wb.file_chosen")}</p></div><button disabled={busy !== null} onClick={() => void pickIpa()}>{ipa ? t("wb.btn_change") : t("wb.btn_pick")}</button></div>
+            {blocked && <p className="wb-error" role="alert">{t(blocked, { needed: ipaInfo?.minimumOs, current: device?.version })}</p>}
+            {ipaInfo?.hasWatch && !blocked && <p className="wb-note">{t(canHaveWatch(device) ? "wb.note_has_watch" : "wb.note_watch_skipped")}</p>}
+            {usb && ipaInfo?.hasWatch && canHaveWatch(device) && <p className="wb-note">{t("wb.wifi_speed_hint")}</p>}
+            <div className="wb-install-footer"><div><strong>{installState === "validating" ? t("wb.inst_validating") : installState === "installing" ? t("wb.inst_installing") : t("wb.inst_ready")}</strong><p>{t("wb.inst_note")}</p></div><button className="wb-primary" disabled={!ipa || !account || !device || blocked !== null || busy !== null} onClick={() => void install()}>{busy === "install" ? t("wb.btn_install_busy") : t("wb.btn_install")}</button></div>
+            {!device && <p className="wb-note">{t("wb.note_device")}</p>}
+            {!account && <p className="wb-note">{t("wb.note_login")}</p>}
+            {progress && installState !== "idle" && <InstallProgress update={progress} state={installState === "done" ? "done" : installState === "failed" ? "failed" : "running"} startedAt={installStartedAt} />}
+            {installState === "done" && <div className="wb-result" role="status"><strong>{t("wb.done_title")}</strong><p>{t("wb.done_body")}</p></div>}
+            {installError && <p className="wb-error" role="alert">{installError}</p>}
+            <details className="wb-details"><summary>{t("wb.usb_fail_summary")}</summary><p>{t("wb.usb_fail_body")}</p></details>
+          </section>
+          {canHaveWatch(device) && <details className="wb-card wb-step wb-watch" open={watchOpen} onToggle={(event) => setWatchOpen(event.currentTarget.open)}>
+            <summary className="wb-step-heading"><div><h2>{t("wb.s1_title")}</h2><p>{t("wb.s1_sub")}</p></div><span className={`wb-status ${watch?.developerMode === true ? "is-ready" : ""}`}>{watch?.developerMode === true ? t("wb.status_on") : t("wb.status_wait")}</span></summary>
             <ol className="wb-instructions"><li>{t("wb.s1_step1")}</li><li>{t("wb.s1_step2")}</li><li>{t("wb.s1_step3")}</li></ol>
             <div className="wb-actions">
               <button className="wb-primary" disabled={!usb || busy !== null} onClick={() => void prepare("pair")}>{busy === "pair" ? t("wb.btn_pair_busy") : t("wb.btn_pair")}</button>
@@ -132,18 +161,7 @@ export default function App() {
             {watch && <div className="wb-result" role="status"><strong>{watch.name}</strong><p>{watch.developerMode === true ? t("wb.res_on") : watch.switchRevealed ? t("wb.res_revealed") : watch.paired ? t("wb.res_paired") : t("wb.res_found")}</p></div>}
             {watchError && <p className="wb-error" role="alert">{watchError}</p>}
             <p className="wb-note">{t("wb.note_program")}</p>
-          </section>
-          <section className="wb-card wb-step">
-            <div className="wb-step-heading"><span className="wb-step-number">02</span><div><h2>{t("wb.s2_title")}</h2><p>{t("wb.s2_sub")}</p></div></div>
-            <div className="wb-file"><span className="wb-file-icon" aria-hidden="true">↥</span><div><strong>{ipa ? ipa.split(/[\\/]/).pop() : t("wb.file_pick")}</strong><p>{ipa ? t("wb.file_chosen") : t("wb.file_hint")}</p></div><button disabled={busy !== null} onClick={async () => { try { const path = await openFileDialog({ multiple: false, filters: [{ name: t("wb.file_filter"), extensions: ["ipa"] }] }); if (typeof path === "string") { setIpa(path); setInstallState("idle"); setInstallError(""); } } catch (error) { setInstallError(message(error)); } }}>{ipa ? t("wb.btn_change") : t("wb.btn_pick")}</button></div>
-            {usb && <p className="wb-note">{t("wb.wifi_speed_hint")}</p>}
-            <div className="wb-install-footer"><div><strong>{installState === "validating" ? t("wb.inst_validating") : installState === "installing" ? t("wb.inst_installing") : t("wb.inst_ready")}</strong><p>{t("wb.inst_note")}</p></div><button className="wb-primary" disabled={!ipa || !account || !device || busy !== null} onClick={() => void install()}>{busy === "install" ? t("wb.btn_install_busy") : t("wb.btn_install")}</button></div>
-            {!account && <p className="wb-note">{t("wb.note_login")}</p>}
-            {progress && installState !== "idle" && <InstallProgress update={progress} state={installState === "done" ? "done" : installState === "failed" ? "failed" : "running"} startedAt={installStartedAt} />}
-            {installState === "done" && <div className="wb-result" role="status"><strong>{t("wb.done_title")}</strong><p>{t("wb.done_body")}</p></div>}
-            {installError && <p className="wb-error" role="alert">{installError}</p>}
-            <details className="wb-details"><summary>{t("wb.usb_fail_summary")}</summary><p>{t("wb.usb_fail_body")}</p></details>
-          </section>
+          </details>}
           <div className="wb-tools"><button disabled={!account || busy !== null} onClick={() => setCertificates(true)}>{t("wb.btn_certs")}</button><button disabled={busy !== null} onClick={() => setAdvanced(!advanced)}>{advanced ? t("wb.btn_settings_hide") : t("wb.btn_settings")}</button></div>
           {advanced && <Settings ensureSelectedDevice={() => Boolean(device)} setSelectedDevice={setDevice} platform={platform} shortcutLabel={(mac, windows) => platform === "mac" ? mac : windows} checkKeyring={checkKeyring} />}
           <footer className="wb-attribution"><button onClick={() => openLink(watchBridge)}>WatchBridge</button> · <Trans i18nKey="wb.footer" components={{ l1: <button onClick={() => openLink("https://github.com/nab138/iloader")} />, l2: <button onClick={() => openLink("https://github.com/AndreySemjonov/iloader")} />, l3: <button onClick={() => openLink("https://github.com/oacevedo/xtool/tree/feat/experimental-watchos")} /> }} /></footer>

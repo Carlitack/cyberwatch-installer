@@ -168,9 +168,11 @@ async fn sideload_with_report(
         // Snapshot the chosen original before routing/signing so replacing the
         // source path cannot introduce or remove Watch content mid-operation.
         let original = manual_wifi::Original::retain(std::path::Path::new(&app_path), &directory)?;
+        // Only an iPhone can carry a Watch: elsewhere, install the rest of the app.
+        let include_watch = original.has_watch() && !device.info.is_not_an_iphone();
         let mut connection = manual_wifi::CheckReport::default();
         let transport_result = manual_wifi::route(
-            original.has_watch(),
+            include_watch,
             || async {
                 manual_wifi::phone_services(&device.info, &mut connection)
                     .await
@@ -192,7 +194,7 @@ async fn sideload_with_report(
             },
         )
         .await;
-        if original.has_watch() {
+        if include_watch {
             connection.transport = Some("remotePairingRsd");
             connection.connected = transport_result.is_ok();
             connection.stage = manual_wifi::Stage::WatchTransport;
@@ -225,7 +227,7 @@ async fn sideload_with_report(
 
         // Like the USB path: a Watch app can only be signed for Watches that are
         // registered with the team, so register the phone's paired Watches too.
-        if original.has_watch() {
+        if include_watch {
             let Route::Watch((rsd_provider, handshake)) = &mut transport else {
                 return Err(AppError::Misc(
                     "Watch content cannot use the phone-only transport.".into(),
@@ -247,11 +249,12 @@ async fn sideload_with_report(
         observer(InstallProgress::stage(InstallStage::Signing));
         let (signed_app_path, special) = manual_signing::result(SigningStage::SignApp, sideloader
             .get_mut()
-            .sign_app(
+            .sign_app_for(
                 original.path(),
                 Some(team),
                 false,
                 None::<fn(f32) -> std::future::Ready<()>>,
+                include_watch,
             )
             .await)?;
         report.signing = StepResult::Signed;
@@ -260,7 +263,7 @@ async fn sideload_with_report(
         let install_result: Result<(), AppError> = async {
             let signed_bundle = Bundle::new(signed_app_path.clone())?;
             manual_wifi::install_checked(
-                original.has_watch(),
+                include_watch,
                 !signed_bundle.watch_apps().is_empty(),
                 || async {
             report.record_profiles(&signed_bundle);

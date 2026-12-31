@@ -69,3 +69,8 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+## apple-codesign-quick
+
+Signing library by Dadoum and nab138, version 0.2.1, under the Mozilla Public License 2.0, used unmodified.
+Source: https://crates.io/crates/apple-codesign-quick/0.2.1. License text: https://www.mozilla.org/MPL/2.0/

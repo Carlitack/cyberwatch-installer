@@ -4,7 +4,7 @@
 
 # CYBER WATCH Installateur
 
-**Install your apps (IPA files) on iPhone, iPad and Apple Watch from Windows, without a Mac or Xcode.**
+**Install your apps (IPA files) on iPhone, iPad, iPod touch and Apple Watch from Windows, without a Mac or Xcode.**
 
 [Français](README.md) · **English**
 
@@ -44,10 +44,11 @@ No app is included: you provide your own IPA file.
 ## Limits
 
 - Free accounts: apps last 7 days, with at most 3 installed per device.
-- An app with an Apple Watch part cannot be installed on an iPad. Watch-only packages are not supported.
+- On an iPad, or with no paired Watch, the Watch part of an app is left out. Watch-only packages are not supported.
+- IPAs still protected by the App Store cannot work. The app itself decides which iOS version it needs.
 - Preparation stops if several Watches are paired. Windows only.
 - **Tested:** iPhone 17 Pro Max (iOS 27.0) with an Apple Watch over USB, using version 1.0.1.
-  iPhone-only and iPad installs were fixed in 1.1.0 but have **not been tried on a real device yet**.
+  Version 1.2.0, iPad, iPod touch, iPhone without a Watch and other iOS versions have **not been tried on a real device yet**.
 
 ## Credits
 
@@ -57,11 +58,11 @@ Built on [WatchBridge](https://github.com/AdminZachary/WatchBridge) by AdminZach
 [Data_C0re_ (Rzbck)'s Watch work](https://github.com/Rzbck/iloader-watch-companion),
 [xtool](https://github.com/oacevedo/xtool/tree/feat/experimental-watchos) by oacevedo and Kabir Oberai,
 [idevice](https://github.com/jkcoxson/idevice) by jkcoxson, and
-[apple-crates](https://github.com/nab138/apple-crates) by Dadoum and nab138. Their commit history is kept here.
+[apple-codesign-quick](https://crates.io/crates/apple-codesign-quick) by Dadoum and nab138. Their commit history is kept here.
 Adapted by [Carlitack](https://github.com/Carlitack), with coding help from Claude (Anthropic).
 
 [MIT license](LICENSE), [branding notice](LICENSE-BRANDING), [third-party notices](THIRD_PARTY_NOTICES.md).
-The signing library `apple-codesign-quick`, also used by iLoader and WatchBridge, declares no license:
+The signing library `apple-codesign-quick` is used unmodified under MPL-2.0:
 see [docs/LICENSE_REVIEW.md](docs/LICENSE_REVIEW.md).
 
 Apple, iPhone, iPad and Apple Watch are trademarks of Apple Inc. Only install apps you have the right to use. No warranty.

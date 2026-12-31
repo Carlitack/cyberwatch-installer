@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { Modal } from "./components/Modal";
 import { useError } from "./ErrorContext";
 import { AppError } from "./errors";
+import { usePlatform } from "./PlatformContext";
 import { WifiPairingRepair } from "./components/WifiPairingRepair";
 
 export type DeviceInfo = {
@@ -15,6 +16,7 @@ export type DeviceInfo = {
   connectionType: "USB" | "Network" | "Unknown";
   version: string;
   networkAddress?: string | null;
+  deviceClass?: string | null;
 };
 
 export const Device = ({
@@ -46,6 +48,7 @@ export const Device = ({
   const pairingModalTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const { err } = useError();
+  const { platform } = usePlatform();
 
   const clearPairingModalTimer = useCallback(() => {
     if (pairingModalTimer.current) {
@@ -181,6 +184,8 @@ export const Device = ({
       error: (e) => err(t("device.unable_load_devices_prefix"), e),
     });
   }, [selectedDevice, selectDevice, t, repairBusy]);
+  const refresh = useRef(loadDevices);
+  refresh.current = loadDevices;
   useEffect(() => {
     loadDevices();
   }, [loadDevices]);
@@ -226,7 +231,21 @@ export const Device = ({
       <h2 style={{ marginTop: 0 }}>{t("device.title")}</h2>
       <div className="credentials-container">
         {devices.length === 0 && (
-          <div>{t("device.no_devices_found_period")}</div>
+          <div className="device-help">
+            <strong>{t("device.no_devices_found_period")}</strong>
+            <p>{t("device.help_cable")}</p>
+            {platform === "windows" && <>
+              <p>{t("device.help_windows")}</p>
+              <button onClick={() => {
+                invoke<boolean>("open_apple_devices")
+                  .then((installed) => {
+                    toast.info(t(installed ? "device.apple_opening" : "device.apple_store"));
+                    if (installed) setTimeout(() => refresh.current(), 6000);
+                  })
+                  .catch((e) => toast.error(err(t("device.apple_failed"), e)));
+              }}>{t("device.open_apple")}</button>
+            </>}
+          </div>
         )}
         {devices.map((device) => {
           const isActive =
@@ -241,7 +260,7 @@ export const Device = ({
               <div className="device-meta">
                 <span className="device-name">{device.name}</span>
                 <span className="device-connection">
-                  {device.networkAddress ? t("wifi.direct") : device.connectionType}
+                  {[device.deviceClass, device.version, device.networkAddress ? t("wifi.direct") : device.connectionType].filter(Boolean).join(" · ")}
                 </span>
               </div>
               {isActive && (

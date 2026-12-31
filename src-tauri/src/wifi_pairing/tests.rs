@@ -175,6 +175,7 @@ fn exact_selected_usb_only() {
         udid: "synthetic".into(),
         connection_type: "USB".into(),
         network_address: None,
+        device_class: None,
         name: "Phone".into(),
         version: "26".into(),
     };

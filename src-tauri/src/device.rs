@@ -40,6 +40,49 @@ pub struct DeviceInfo {
     pub version: String,
     #[serde(default)]
     pub network_address: Option<String>,
+    /// "iPhone", "iPad", "iPod"... when the device says so.
+    #[serde(default)]
+    pub device_class: Option<String>,
+}
+
+impl DeviceInfo {
+    pub fn is_not_an_iphone(&self) -> bool {
+        self.device_class
+            .as_deref()
+            .is_some_and(|class| class != "iPhone")
+    }
+}
+
+async fn device_class(client: &mut LockdownClient) -> Option<String> {
+    let value = client.get_value(Some("DeviceClass"), None).await.ok()?;
+    value.as_string().map(str::to_owned)
+}
+
+const APPLE_DEVICES: &str = "AppleInc.AppleDevices_nzyj5cx40ttqa";
+
+/// The USB service of the Store app only runs while that app is open. Opens it, or
+/// its Store page when it is not installed. Returns whether it is installed.
+#[tauri::command]
+pub fn open_apple_devices() -> Result<bool, AppError> {
+    if !cfg!(windows) {
+        return Err(AppError::Misc("Windows only".into()));
+    }
+    let installed = std::env::var_os("LOCALAPPDATA").is_some_and(|data| {
+        std::path::Path::new(&data)
+            .join("Packages")
+            .join(APPLE_DEVICES)
+            .is_dir()
+    });
+    let target = if installed {
+        format!("shell:AppsFolder\\{APPLE_DEVICES}!App")
+    } else {
+        "ms-windows-store://pdp/?ProductId=9NP83LWLPZ9K".to_owned()
+    };
+    std::process::Command::new("explorer.exe")
+        .arg(target)
+        .spawn()
+        .map_err(|e| AppError::Misc(e.to_string()))?;
+    Ok(installed)
 }
 
 #[derive(Deserialize, Serialize, Clone)]
@@ -221,7 +264,10 @@ pub(crate) async fn inspect_wifi_device_observed(
         .as_string()
         .ok_or_else(|| AppError::DeviceComs("Product version was not a string".into()))?;
 
+    let device_class = device_class(&mut lockdown_client).await;
+
     Ok(DeviceInfo {
+        device_class,
         name: name.to_string(),
         id: u32::from_be_bytes(addr.octets()),
         udid: udid.to_string(),
@@ -377,7 +423,10 @@ pub async fn list_devices(
                     AppError::DeviceComs("Product version was not a string".into())
                 })?;
 
+                let device_class = device_class(&mut lockdown_client).await;
+
                 Ok::<DeviceInfo, AppError>(DeviceInfo {
+                    device_class,
                     name: device_name.to_string(),
                     id: device_uid,
                     udid: d.udid.clone(),
@@ -683,6 +732,7 @@ mod tests {
             connection_type: connection.into(),
             version: "27".into(),
             network_address: address.map(str::to_owned),
+            device_class: None,
         }
     }
 

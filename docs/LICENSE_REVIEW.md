@@ -12,20 +12,13 @@
 - xtool's MIT copyright/permission notice is reproduced in THIRD_PARTY_NOTICES.md.
 - Python/pymobiledevice3 is not copied or bundled with this native implementation.
 
-## Dependency-chain caveat found during review
+## Signing library
 
-The locked signing dependency is `nab138/apple-crates` at
-`5da0b8df` (its `apple-codesign-quick` package is named `apple-codesign`). That fork
-points to `Dadoum/apple-crates`. At this revision the signer package's Cargo
-manifest does not declare a license, and no signer license text was found in the
-checkout. The root `LICENSE-lucide.md` covers icons; it must not be represented as
-a general license for the signer source.
-
-The fact that iLoader/isideload have MIT licenses does not establish the license
-of this separate dependency. Its permission/license needs clarification before
-claiming a complete license review or making a public release of the executable.
-No such clarification or author permission has been obtained in this task.
-Local compilation and source-development progress are recorded independently.
+Up to 1.1.0 the signing library came from a Git revision of `nab138/apple-crates`
+(`5da0b8df`) whose manifest declared no license. Since 1.2.0 the author's published
+crate is used instead: [`apple-codesign-quick` 0.2.1](https://crates.io/crates/apple-codesign-quick/0.2.1),
+which declares **MPL-2.0**. It is used unmodified; its source is available from
+crates.io. The rest of the application stays under MIT.
 
 ## Build-time inventory
 

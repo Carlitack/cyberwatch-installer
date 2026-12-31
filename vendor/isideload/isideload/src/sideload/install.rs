@@ -221,8 +221,15 @@ fn afc_upload_dir<'a>(
                     .await
                     .map_err(Error::IdeviceError)?;
 
-                let bytes = isideload_vfs::fs::read(&path)?;
-                for chunk in bytes.chunks(AFC_UPLOAD_CHUNK_SIZE) {
+                // Read as it is sent: some apps hold files of several gigabytes.
+                let mut file = isideload_vfs::fs::File::open(&path)?;
+                let mut buffer = vec![0u8; AFC_UPLOAD_CHUNK_SIZE];
+                loop {
+                    let read = std::io::Read::read(&mut file, &mut buffer)?;
+                    if read == 0 {
+                        break;
+                    }
+                    let chunk = &buffer[..read];
                     file_handle
                         .write_entire(chunk)
                         .await

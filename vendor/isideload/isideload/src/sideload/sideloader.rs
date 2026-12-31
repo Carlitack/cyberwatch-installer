@@ -87,6 +87,23 @@ impl Sideloader {
         F: Fn(f32) -> Fut,
         Fut: Future<Output = ()>,
     {
+        self.sign_app_for(app_path, team, increased_memory_limit, progress_callback, true)
+            .await
+    }
+
+    /// `sign_app`, leaving the Watch part out when `include_watch` is false.
+    pub async fn sign_app_for<F, Fut>(
+        &mut self,
+        app_path: PathBuf,
+        team: Option<DeveloperTeam>,
+        increased_memory_limit: bool,
+        progress_callback: Option<F>,
+        include_watch: bool,
+    ) -> Result<(PathBuf, Option<SpecialApp>), Report>
+    where
+        F: Fn(f32) -> Fut,
+        Fut: Future<Output = ()>,
+    {
         let team = match team {
             Some(t) => t,
             None => self.get_team().await?,
@@ -108,6 +125,9 @@ impl Sideloader {
         }
 
         let mut app = Application::new(app_path)?;
+        if !include_watch {
+            app.bundle.remove_watch_apps()?;
+        }
         let special = app.get_special_app();
 
         let main_bundle_id = app.main_bundle_id()?;
@@ -338,9 +358,14 @@ impl Sideloader {
             .ensure_device_registered(&team, &device_info.name, &device_info.udid, None)
             .await?;
 
-        // iPads and phones without a Watch have no companion proxy: ask for it only
-        // when there is a Watch app to sign.
-        if crate::sideload::bundle::package_has_watch_app(&app_path)? {
+        // Only an iPhone can carry a Watch. Elsewhere, or with no Watch paired, the
+        // rest of the app is still worth installing.
+        let mut include_watch = crate::sideload::bundle::package_has_watch_app(&app_path)?;
+        if include_watch && device_info.is_not_an_iphone() {
+            info!("This device cannot have an Apple Watch: the Watch part is left out");
+            include_watch = false;
+        }
+        if include_watch {
             let mut provisioning_companion_proxy = CompanionProxy::connect(device_provider)
                 .await
                 .context("Failed to connect to Apple Watch companion proxy")?;
@@ -349,6 +374,11 @@ impl Sideloader {
                 .get_device_registry()
                 .await
                 .context("Failed to list paired Apple Watch devices")?;
+
+            if paired_watches.is_empty() {
+                info!("No Apple Watch is paired: the Watch part is left out");
+                include_watch = false;
+            }
 
             for watch_udid in paired_watches {
                 let watch_name = provisioning_companion_proxy
@@ -374,11 +404,12 @@ impl Sideloader {
 
         observer(InstallProgress::stage(InstallStage::Signing));
         let (signed_app_path, special_app) = self
-            .sign_app(
+            .sign_app_for(
                 app_path,
                 Some(team),
                 increased_memory_limit,
                 progress_callback,
+                include_watch,
             )
             .await?;
 

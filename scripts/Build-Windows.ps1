@@ -52,6 +52,7 @@ try {
         Run 'bun' @('install', '--frozen-lockfile', '--ignore-scripts')
     }
     Run 'bun' @('run', 'build')
+    if (-not $SkipTests) { Run 'bun' @('test', 'tests') }
 
     $cargoOptions = @('--locked', '--manifest-path', 'src-tauri/Cargo.toml')
     if ($Offline) { $cargoOptions += '--offline' }
@@ -85,7 +86,7 @@ try {
         bunVersion = (& bun --version) -join ' '
         frontend = 'passed'
         physicallyValidated = $false
-        licenseReview = 'pending-signing-dependency-clarification; see LICENSES.zip'
+        licenseReview = 'signing library is MPL-2.0 (apple-codesign-quick 0.2.1); inventory in LICENSES.zip'
         licensesSha256 = Hash (Join-Path $artifacts 'LICENSES.zip')
         rustSuites = $(if ($SkipTests) { 'not run (build-only)' } else { 'iloader and isideload unit tests passed' })
         executable = $(if ($BuildExecutable) { 'CYBER-WATCH-Installateur.exe' } else { $null })

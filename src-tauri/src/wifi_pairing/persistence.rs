@@ -12,7 +12,7 @@ use super::{DeviceInfo, RepairStatus, Step, valid_usb_target};
 
 const MAX_RESPONSE: usize = 1024 * 1024;
 
-pub(super) async fn save(device: &DeviceInfo, record: &[u8]) -> Step<()> {
+pub(crate) async fn save(device: &DeviceInfo, record: &[u8]) -> Step<()> {
     let address = UsbmuxdAddr::from_env_var().map_err(|_| RepairStatus::Failed)?;
     let mut socket = address
         .to_socket()
@@ -125,6 +125,7 @@ mod tests {
             name: "Phone".into(),
             connection_type: "USB".into(),
             network_address: None,
+            device_class: None,
             version: "26".into(),
         }
     }

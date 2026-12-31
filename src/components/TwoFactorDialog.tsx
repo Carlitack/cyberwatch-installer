@@ -60,7 +60,7 @@ export function TwoFactorDialog({
         <h2>{t("apple_id.two_factor_title")}</h2>
         <p>{t(request.sms ? "apple_id.two_factor_sms_prompt" : "apple_id.two_factor_prompt")}</p>
         {request.sms && currentNumber && <p className="tfa-destination">{t("apple_id.two_factor_sent_to", { number: numberLabel(currentNumber) })}</p>}
-        {request.lastError && <p className="tfa-error" role="alert">{request.lastError}</p>}
+        {request.lastError && <p className="tfa-error" role="alert">{request.lastError.includes("-21669") ? t("apple_id.two_factor_wrong_code") : request.lastError}</p>}
         <form className="tfa-code-form" onSubmit={(event) => {
           event.preventDefault();
           if (validCode && !pending) void respond({ SubmitCode: code });

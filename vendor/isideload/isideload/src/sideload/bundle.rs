@@ -46,23 +46,27 @@ impl Bundle {
             "Failed to parse Info.plist".to_string(),
         ))?;
 
-        let plug_ins_dir = bundle_path.join("PlugIns");
-        let app_extensions = if isideload_vfs::fs::metadata(&plug_ins_dir).is_ok_and(|m| m.is_dir())
-        {
-            isideload_vfs::fs::read_dir(&plug_ins_dir)
-                .context(SideloadError::InvalidBundle(
-                    "Failed to read PlugIns directory".to_string(),
-                ))?
-                .filter_map(|entry| entry.ok())
-                .filter(|entry| {
-                    entry.file_type().map(|ft| ft.is_dir()).unwrap_or(false)
-                        && isideload_vfs::fs::metadata(&entry.path().join("Info.plist")).is_ok()
-                })
-                .filter_map(|entry| Bundle::new(entry.path()).ok())
-                .collect()
-        } else {
-            Vec::new()
-        };
+        // NSExtension extensions live in PlugIns, ExtensionKit ones in Extensions.
+        let mut app_extensions = Vec::new();
+        for folder in ["PlugIns", "Extensions"] {
+            let dir = bundle_path.join(folder);
+            if !isideload_vfs::fs::metadata(&dir).is_ok_and(|m| m.is_dir()) {
+                continue;
+            }
+            app_extensions.extend(
+                isideload_vfs::fs::read_dir(&dir)
+                    .context(SideloadError::InvalidBundle(format!(
+                        "Failed to read {folder} directory"
+                    )))?
+                    .filter_map(|entry| entry.ok())
+                    .filter(|entry| {
+                        entry.file_type().map(|ft| ft.is_dir()).unwrap_or(false)
+                            && isideload_vfs::fs::metadata(&entry.path().join("Info.plist"))
+                                .is_ok()
+                    })
+                    .filter_map(|entry| Bundle::new(entry.path()).ok()),
+            );
+        }
 
         let frameworks_dir = bundle_path.join("Frameworks");
         let frameworks = if isideload_vfs::fs::metadata(&frameworks_dir).is_ok_and(|m| m.is_dir()) {
@@ -150,6 +154,16 @@ impl Bundle {
         &self.watch_apps
     }
 
+    /// Leave the Watch part out, for a device that has no Watch to install it on.
+    pub fn remove_watch_apps(&mut self) -> Result<(), Report> {
+        let dir = self.bundle_dir.join("Watch");
+        if isideload_vfs::fs::metadata(&dir).is_ok() {
+            isideload_vfs::fs::remove_dir_all(&dir).context("Failed to remove the Watch part")?;
+        }
+        self.watch_apps.clear();
+        Ok(())
+    }
+
     pub fn watch_apps_mut(&mut self) -> &mut [Bundle] {
         &mut self.watch_apps
     }
@@ -200,12 +214,11 @@ impl Bundle {
                 .and_then(|value| value.as_string())
                 && companion_id != main_app_bundle_id
             {
-                bail!(SideloadError::InvalidBundle(format!(
-                    "Watch app {} references companion bundle identifier {}, expected {}",
-                    watch_app.bundle_name().unwrap_or("Unknown"),
-                    companion_id,
-                    main_app_bundle_id
-                )));
+                // Repackaged IPAs often keep the original identifier here. It is
+                // replaced just below, so the mismatch is harmless.
+                tracing::warn!(
+                    "Watch app names companion {companion_id} instead of {main_app_bundle_id}; corrected"
+                );
             }
 
             watch_app.app_info.insert(
@@ -445,6 +458,45 @@ mod tests {
         let bundle = Bundle::new(root.join("Main.app"));
         std::fs::remove_dir_all(&root).unwrap();
         assert_eq!(bundle.unwrap().watch_apps().len(), 1);
+    }
+
+    #[test]
+    fn a_wrong_companion_identifier_is_corrected() {
+        let mut root = test_bundle("com.example.app", "Main");
+        let mut watch = test_bundle("com.example.app.watchkitapp", "Watch");
+        watch.app_info.insert(
+            "WKCompanionAppBundleIdentifier".to_string(),
+            Value::String("com.original.app".to_string()),
+        );
+        root.watch_apps.push(watch);
+        root.rewrite_embedded_bundle_ids("com.example.app", "com.example.app.TEAM")
+            .unwrap();
+        assert_eq!(
+            root.watch_apps[0].app_info["WKCompanionAppBundleIdentifier"].as_string(),
+            Some("com.example.app.TEAM")
+        );
+    }
+
+    #[test]
+    fn finds_extensionkit_extensions_and_can_leave_the_watch_part_out() {
+        let root = std::env::temp_dir().join(format!("isideload-extkit-{}", std::process::id()));
+        for (dir, id) in [
+            ("Main.app", "com.example.app"),
+            ("Main.app/PlugIns/A.appex", "com.example.app.a"),
+            ("Main.app/Extensions/B.appex", "com.example.app.b"),
+            ("Main.app/Watch/W.app", "com.example.app.w"),
+        ] {
+            std::fs::create_dir_all(root.join(dir)).unwrap();
+            plist::to_file_xml(root.join(dir).join("Info.plist"), &test_bundle(id, "X").app_info)
+                .unwrap();
+        }
+        let mut bundle = Bundle::new(root.join("Main.app")).unwrap();
+        assert_eq!(bundle.app_extensions().len(), 2);
+        assert_eq!(bundle.watch_apps().len(), 1);
+        bundle.remove_watch_apps().unwrap();
+        let left = root.join("Main.app/Watch").exists();
+        std::fs::remove_dir_all(&root).unwrap();
+        assert!(bundle.watch_apps().is_empty() && !left);
     }
 
     #[test]

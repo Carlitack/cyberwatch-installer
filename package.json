@@ -1,11 +1,12 @@
 {
   "name": "cyberwatch-installer",
   "private": true,
-  "version": "1.1.0",
+  "version": "1.2.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
+    "test": "bun test tests",
     "preview": "vite preview",
     "tauri": "tauri",
     "bump-patch": "bunx tauri-version --no-git --no-lock patch",

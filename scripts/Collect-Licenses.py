@@ -55,11 +55,11 @@ def collect(destination):
                             'license': package.get('license'), 'repository': package.get('repository'),
                             'author': package.get('author'), 'contributors': package.get('contributors', []),
                             'licenseFiles': [p.name for p in files]})
-        report = {'reviewStatus': 'pending-signing-dependency-clarification', 'packages': entries,
+        report = {'reviewStatus': 'automatic-inventory', 'packages': entries,
                   'missingLicenseDeclarations': [f"{p['ecosystem']}:{p['name']}@{p['version']}" for p in entries if not p['license']],
                   'missingLicenseFiles': [f"{p['ecosystem']}:{p['name']}@{p['version']}" for p in entries if not p['licenseFiles']]}
         archive.writestr('inventory.json', json.dumps(report, ensure_ascii=False, indent=2))
-    print(f'Collected {len(entries)} package records. License review remains pending; see docs/LICENSE_REVIEW.md.')
+    print(f'Collected {len(entries)} package records. See docs/LICENSE_REVIEW.md.')
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
