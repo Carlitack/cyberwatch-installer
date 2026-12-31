@@ -338,35 +338,39 @@ impl Sideloader {
             .ensure_device_registered(&team, &device_info.name, &device_info.udid, None)
             .await?;
 
-        let mut provisioning_companion_proxy = CompanionProxy::connect(device_provider)
-            .await
-            .context("Failed to connect to Apple Watch companion proxy")?;
-
-        let paired_watches = provisioning_companion_proxy
-            .get_device_registry()
-            .await
-            .context("Failed to list paired Apple Watch devices")?;
-
-        for watch_udid in paired_watches {
-            let watch_name = provisioning_companion_proxy
-                .get_value(&watch_udid, "DeviceName")
+        // iPads and phones without a Watch have no companion proxy: ask for it only
+        // when there is a Watch app to sign.
+        if crate::sideload::bundle::package_has_watch_app(&app_path)? {
+            let mut provisioning_companion_proxy = CompanionProxy::connect(device_provider)
                 .await
-                .ok()
-                .and_then(|value| value.as_string().map(str::to_string))
-                .unwrap_or_else(|| "Apple Watch".to_string());
+                .context("Failed to connect to Apple Watch companion proxy")?;
 
-            self.dev_session
-                .ensure_device_registered(
-                    &team,
-                    &watch_name,
-                    &watch_udid,
-                    Some(DeveloperDeviceType::Watchos),
-                )
+            let paired_watches = provisioning_companion_proxy
+                .get_device_registry()
                 .await
-                .context("Failed to register paired Apple Watch as a development device")?;
+                .context("Failed to list paired Apple Watch devices")?;
+
+            for watch_udid in paired_watches {
+                let watch_name = provisioning_companion_proxy
+                    .get_value(&watch_udid, "DeviceName")
+                    .await
+                    .ok()
+                    .and_then(|value| value.as_string().map(str::to_string))
+                    .unwrap_or_else(|| "Apple Watch".to_string());
+
+                self.dev_session
+                    .ensure_device_registered(
+                        &team,
+                        &watch_name,
+                        &watch_udid,
+                        Some(DeveloperDeviceType::Watchos),
+                    )
+                    .await
+                    .context("Failed to register paired Apple Watch as a development device")?;
+            }
+
+            drop(provisioning_companion_proxy);
         }
-
-        drop(provisioning_companion_proxy);
 
         observer(InstallProgress::stage(InstallStage::Signing));
         let (signed_app_path, special_app) = self

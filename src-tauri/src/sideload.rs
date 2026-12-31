@@ -348,7 +348,7 @@ async fn sideload_with_report(
     Ok(special)
 }
 
-/// CYBER WATCH Installateur accepts companion IPAs only; retain the checked source through installation.
+/// Installs an iPhone, iPad or iPhone + Watch IPA; retain the checked source through installation.
 #[tauri::command]
 pub async fn watch_sideload_operation(
     window: Window,
@@ -365,7 +365,6 @@ pub async fn watch_sideload_operation(
     let _selection = op.fail_if_err("validate", operation.try_lock().map_err(|_| AppError::Misc("err.device_busy".into())))?;
     let directory = op.fail_if_err("validate", window.app_handle().path().app_data_dir().map_err(|_| AppError::Misc("err.app_data_dir".into())))?;
     let original = op.fail_if_err("validate", crate::manual_wifi::Original::retain(std::path::Path::new(&app_path), &directory))?;
-    op.fail_if_err("validate", require_companion(original.has_watch()))?;
     op.complete("validate")?;
     op.start("install")?;
     op.fail_if_err("install", Box::pin(sideload_with_report(
@@ -379,19 +378,6 @@ pub async fn watch_sideload_operation(
     )).await)?;
     op.complete("install")?;
     Ok(())
-}
-
-fn require_companion(has_watch: bool) -> Result<(), AppError> {
-    if has_watch { Ok(()) } else { Err(AppError::Misc("err.install_no_watch_app".into())) }
-}
-
-#[cfg(test)]
-mod watchbridge_tests {
-    #[test]
-    fn phone_only_packages_are_rejected_before_signing() {
-        assert!(super::require_companion(false).is_err());
-        assert!(super::require_companion(true).is_ok());
-    }
 }
 
 #[tauri::command]

@@ -1,0 +1,15 @@
+CYBER WATCH Installateur
+
+1. Installez « Appareils Apple » (Microsoft Store) ou iTunes.
+2. Fermez iLoader, Sidelight, WatchBridge et les outils semblables.
+3. Branchez l'iPhone ou l'iPad en USB, déverrouillez-le et touchez « Se fier ».
+4. Ouvrez « CYBER-WATCH-Installateur.exe ». Windows peut afficher un écran bleu, car le programme
+   n'est pas signé : « Informations complémentaires », puis « Exécuter quand même ».
+5. Choisissez l'appareil, connectez-vous à votre compte Apple, choisissez votre fichier IPA,
+   puis « Signer et installer ».
+
+À refaire tous les 7 jours avec un compte Apple gratuit.
+Aide et code source : https://github.com/Carlitack/cyberwatch-installer
+
+Programme libre (licence MIT) basé sur WatchBridge et iLoader. Voir LICENSE, LICENSE-BRANDING,
+THIRD_PARTY_NOTICES.md et LICENSES.zip. Ce n'est pas une version officielle de ces projets.

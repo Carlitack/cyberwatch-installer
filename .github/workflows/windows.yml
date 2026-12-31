@@ -1,14 +1,10 @@
-name: Build Windows
+name: Windows
 
 on:
   push:
-    # Branch pushes only: releases create tags, and a tag push must not start a
-    # second identical build for the same commit.
-    branches: ["**"]
-    # Documentation changes do not affect the binaries.
-    paths-ignore:
-      - "**.md"
-      - "docs/**"
+    branches: [main]
+    tags: ["v*"]
+    paths-ignore: ["**.md", "docs/**"]
   pull_request:
   workflow_dispatch:
 
@@ -16,11 +12,11 @@ permissions:
   contents: read
 
 concurrency:
-  group: windows-${{ github.workflow }}-${{ github.ref }}
+  group: windows-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  windows:
+  build:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -34,14 +30,24 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Test and build Windows executable
+      - name: Tests et compilation
         shell: pwsh
         env:
           PYTHONUTF8: "1"
           PYTHONIOENCODING: "utf-8"
         run: ./scripts/Build-Windows.ps1 -BuildExecutable
+      - name: Le programme démarre et reste ouvert
+        shell: pwsh
+        run: ./scripts/Test-Launch.ps1 -Exe artifacts/windows/CYBER-WATCH-Installateur.exe -Image ecran.png
       - uses: actions/upload-artifact@v4
         with:
-          name: watchbridge-windows
+          name: ecran
+          path: ecran.png
+      - name: Fichiers joints
+        shell: pwsh
+        run: Copy-Item LICENSE, LICENSE-BRANDING, THIRD_PARTY_NOTICES.md, LISEZ-MOI.txt artifacts/windows
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CYBER-WATCH-Installateur
           if-no-files-found: error
           path: artifacts/windows/*

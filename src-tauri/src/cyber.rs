@@ -1,18 +1,12 @@
 //! Ajouts de CYBER WATCH Installateur à WatchBridge : le serveur de connexion se choisit
-//! tout seul, l'app est déjà fournie, et la clé de signature d'un ancien outil est reprise.
+//! tout seul, et la clé de signature d'un ancien outil est reprise.
 use crate::error::AppError;
 use futures::future::join_all;
 use isideload::{
     sideload::cert_identity::{is_private_key, private_key_storage_key},
     util::{keyring_storage::KeyringStorage, storage::SideloadingStorage},
 };
-use serde::Serialize;
-use std::{
-    io::{Read, Seek},
-    path::{Path, PathBuf},
-    time::{Duration, Instant},
-};
-use tauri::{AppHandle, Manager};
+use std::time::{Duration, Instant};
 
 /// Serveurs publics connus, du plus sûr au moins sûr.
 const SERVERS: [&str; 4] = [
@@ -25,8 +19,6 @@ const PATIENCE: Duration = Duration::from_secs(6);
 /// Au plus trois serveurs par connexion : insister davantage ne servirait à rien.
 pub(crate) const ATTEMPTS: usize = 3;
 
-const BUNDLE_ID: &str = "com.carlitack.cyberwatch";
-const PROVIDED: &[u8] = include_bytes!("../CyberWatch.ipa");
 /// Outils déjà utilisés sur ce PC. On y lit la clé de signature, on n'y écrit jamais.
 const EARLIER_TOOLS: [&str; 2] = ["iloader", "io.github.adminzachary.watchbridge"];
 
@@ -119,100 +111,10 @@ pub(crate) fn adopt_signing_key(own: &dyn SideloadingStorage, email: &str) -> bo
     adopt(own, &tools, &private_key_storage_key(email))
 }
 
-#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
-#[serde(rename_all = "camelCase")]
-pub struct ProvidedApp {
-    path: PathBuf,
-    build: u64,
-}
-
-/// Numéro de version d'un fichier CYBER WATCH, ou rien si c'est une autre app.
-fn build_number(file: impl Read + Seek) -> Option<u64> {
-    let mut archive = zip::ZipArchive::new(file).ok()?;
-    let name = archive
-        .file_names()
-        .find(|n| {
-            n.strip_prefix("Payload/")
-                .and_then(|n| n.strip_suffix(".app/Info.plist"))
-                .is_some_and(|n| !n.contains('/'))
-        })?
-        .to_owned();
-    let mut bytes = Vec::new();
-    archive
-        .by_name(&name)
-        .ok()?
-        .take(1 << 20)
-        .read_to_end(&mut bytes)
-        .ok()?;
-    let info: plist::Dictionary = plist::from_bytes(&bytes).ok()?;
-    if info.get("CFBundleIdentifier")?.as_string()? != BUNDLE_ID {
-        return None;
-    }
-    info.get("CFBundleVersion")?.as_string()?.parse().ok()
-}
-
-/// Fichiers « CyberWatch….ipa » d'un dossier, sans regarder les autres.
-fn found_in(folder: &Path) -> Vec<ProvidedApp> {
-    let Ok(entries) = std::fs::read_dir(folder) else {
-        return Vec::new();
-    };
-    entries
-        .flatten()
-        .map(|e| e.path())
-        .filter(|p| {
-            let name = p
-                .file_name()
-                .map(|n| n.to_string_lossy().to_lowercase())
-                .unwrap_or_default();
-            name.starts_with("cyberwatch") && name.ends_with(".ipa")
-        })
-        .filter_map(|path| {
-            let build = build_number(std::fs::File::open(&path).ok()?)?;
-            Some(ProvidedApp { path, build })
-        })
-        .collect()
-}
-
-/// L'app fournie, écrite une fois sur le disque.
-fn unpack(folder: &Path) -> Option<ProvidedApp> {
-    let build = build_number(std::io::Cursor::new(PROVIDED))?;
-    let path = folder.join(format!("CyberWatch-{build}.ipa"));
-    if std::fs::read(&path).ok().as_deref() != Some(PROVIDED) {
-        std::fs::create_dir_all(folder).ok()?;
-        std::fs::write(&path, PROVIDED).ok()?;
-    }
-    Some(ProvidedApp { path, build })
-}
-
-/// L'app à installer : celle fournie, ou une plus récente à côté du programme ou dans Téléchargements.
-#[tauri::command(async)]
-pub fn provided_app(app: AppHandle) -> Option<ProvidedApp> {
-    let mut all: Vec<ProvidedApp> = app
-        .path()
-        .app_data_dir()
-        .ok()
-        .and_then(|d| unpack(&d.join("app")))
-        .into_iter()
-        .collect();
-    let beside = std::env::current_exe()
-        .ok()
-        .and_then(|p| p.parent().map(Path::to_owned));
-    for folder in [beside, app.path().download_dir().ok()].into_iter().flatten() {
-        all.extend(found_in(&folder));
-    }
-    newest(all)
-}
-
-/// À numéro égal, celle fournie passe devant : elle est première dans la liste.
-fn newest(all: Vec<ProvidedApp>) -> Option<ProvidedApp> {
-    all.into_iter().reduce(|a, b| if b.build > a.build { b } else { a })
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
     use isideload::util::storage::InMemoryStorage;
-    use std::io::Write;
     use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
     async fn server(status: &'static str, delay: u64) -> String {
@@ -285,44 +187,5 @@ mod tests {
         // La clé déjà en place n'est pas remplacée, et l'ancien outil garde la sienne.
         assert!(!adopt(&own, &[&earlier], "k"));
         assert_eq!(earlier.retrieve_data("k").unwrap(), Some(key));
-    }
-
-    fn package(id: &str, build: &str) -> Vec<u8> {
-        let mut info = plist::Dictionary::new();
-        info.insert("CFBundleIdentifier".into(), id.into());
-        info.insert("CFBundleVersion".into(), build.into());
-        let mut bytes = Vec::new();
-        plist::Value::Dictionary(info).to_writer_xml(&mut bytes).unwrap();
-        let mut zip = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
-        let options = zip::write::SimpleFileOptions::default();
-        zip.start_file("Payload/A.app/Watch/B.app/Info.plist", options).unwrap();
-        zip.write_all(b"autre").unwrap();
-        zip.start_file("Payload/A.app/Info.plist", options).unwrap();
-        zip.write_all(&bytes).unwrap();
-        zip.finish().unwrap().into_inner()
-    }
-
-    #[test]
-    fn newest_cyber_watch_file_wins() {
-        let folder = std::env::temp_dir().join(format!("cyberwatch-test-{}", std::process::id()));
-        std::fs::create_dir_all(&folder).unwrap();
-        for (name, id, build) in [
-            ("CyberWatch.ipa", BUNDLE_ID, "3000"),
-            ("cyberwatch (1).ipa", BUNDLE_ID, "3001"),
-            ("CyberWatch-faux.ipa", "com.example.other", "9999"),
-            ("Autre.ipa", BUNDLE_ID, "9999"),
-        ] {
-            std::fs::write(folder.join(name), package(id, build)).unwrap();
-        }
-        std::fs::write(folder.join("CyberWatch-abime.ipa"), b"rien").unwrap();
-        let found = found_in(&folder);
-        std::fs::remove_dir_all(&folder).unwrap();
-        assert_eq!(found.len(), 2);
-        assert_eq!(newest(found).unwrap().build, 3001);
-    }
-
-    #[test]
-    fn provided_file_is_cyber_watch() {
-        assert!(build_number(std::io::Cursor::new(PROVIDED)).unwrap() >= 2222);
     }
 }

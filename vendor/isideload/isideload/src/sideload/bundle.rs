@@ -372,6 +372,35 @@ fn find_dylibs(dir: &Path, bundle_root: &Path) -> Result<Vec<String>, Report> {
     Ok(libraries)
 }
 
+fn is_watch_app_info(name: &str) -> bool {
+    let parts: Vec<&str> = name.split(['/', '\\']).collect();
+    matches!(parts.as_slice(), ["Payload", app, "Watch", watch, "Info.plist"]
+        if app.ends_with(".app") && watch.ends_with(".app"))
+}
+
+/// Whether an IPA (or an already extracted `.app`) embeds a Watch app, without unpacking it.
+pub fn package_has_watch_app(path: &std::path::Path) -> Result<bool, Report> {
+    if path.is_dir() {
+        return Ok(!Bundle::new(path.to_path_buf())?.watch_apps().is_empty());
+    }
+    let archive = zip::ZipArchive::new(std::fs::File::open(path)?)?;
+    Ok(archive.file_names().any(is_watch_app_info))
+}
+
+#[cfg(test)]
+mod watch_content_tests {
+    use super::is_watch_app_info;
+
+    #[test]
+    fn only_an_embedded_watch_app_counts() {
+        assert!(is_watch_app_info("Payload/A.app/Watch/B.app/Info.plist"));
+        assert!(!is_watch_app_info("Payload/A.app/Info.plist"));
+        assert!(!is_watch_app_info("Payload/A.app/Watch/readme.txt"));
+        assert!(!is_watch_app_info("Payload/A.app/PlugIns/W.appex/Info.plist"));
+        assert!(!is_watch_app_info("Payload/A.app/Watch/B.app/PlugIns/C.appex/Info.plist"));
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

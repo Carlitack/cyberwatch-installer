@@ -132,7 +132,6 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
-            cyber::provided_app,
             cyber::sign_in_servers,
             login_new,
             invalidate_account,

@@ -1,4 +1,16 @@
-# WatchBridge — sources and attribution
+# CYBER WATCH Installateur — sources and attribution
+
+CYBER WATCH Installateur is an independent derivative of
+[WatchBridge](https://github.com/AdminZachary/WatchBridge) v0.1.10 by AdminZachary (MIT), whose
+full commit history is kept in this repository. It is not affiliated with or endorsed by Apple,
+AdminZachary, nab138, AndreySemjonov, Rzbck or the xtool maintainers. The changes made here are
+listed in CHANGELOG.md and released under the same MIT license.
+
+The WatchBridge notice follows, unchanged except for its heading level.
+
+---
+
+## WatchBridge — sources and attribution
 
 WatchBridge is an independent community derivative. It is not affiliated with or
 endorsed by Apple, nab138, AndreySemjonov, Rzbck, or the xtool maintainers.

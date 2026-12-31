@@ -120,9 +120,8 @@ impl AnisetteData {
 pub trait AnisetteProvider {
     async fn get_anisette_data(&self) -> Result<AnisetteData, Report>;
 
-    /// Corrected data after Apple asked for a resync (`hsc` 434).
     async fn resync(&self, _sim: &str) -> Result<AnisetteData, Report> {
-        Err(report!("anisette resync not supported by this provider"))
+        bail!("Anisette provider does not support resync")
     }
 
     async fn get_client_info(&self) -> Result<AnisetteClientInfo, Report>;
@@ -188,9 +187,10 @@ impl AnisetteDataGenerator {
         Ok(data)
     }
 
-    /// Perform a login anisette resync with the server, returning corrected data.
-    pub async fn resync(&mut self, sim: &str) -> Result<Arc<AnisetteData>, Report> {
-        let data = Arc::new(self.provider.read().await.resync(sim).await?);
+    pub(crate) async fn resync(&mut self, sim: &str) -> Result<Arc<AnisetteData>, Report> {
+        self.data = None;
+        let provider = self.provider.write().await;
+        let data = Arc::new(provider.resync(sim).await?);
         self.data = Some(data.clone());
         Ok(data)
     }

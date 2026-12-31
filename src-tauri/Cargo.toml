@@ -1,8 +1,8 @@
 [package]
 name = "iloader"
-version = "0.1.9"
-description = "Apple Watch developer-mode and companion installer"
-authors = ["nab138", "AndreySemjonov", "AdminZachary"]
+version = "1.1.0"
+description = "Installer for iPhone, iPad and Apple Watch apps"
+authors = ["nab138", "AndreySemjonov", "AdminZachary", "Carlitack"]
 edition = "2024"
 license = "MIT"
 

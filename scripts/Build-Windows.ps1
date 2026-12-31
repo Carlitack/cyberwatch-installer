@@ -31,7 +31,7 @@ try {
     New-Item -ItemType Directory -Path $artifacts -Force | Out-Null
     # Clear only this helper's generated files, including results from failed runs.
     # A checks-only run must never publish an older executable as its own output.
-    foreach ($name in @('WatchBridge.exe', 'BUILD.json', 'SHA256SUMS.txt', 'LICENSES.zip')) {
+    foreach ($name in @('CYBER-WATCH-Installateur.exe', 'BUILD.json', 'SHA256SUMS.txt', 'LICENSES.zip')) {
         $previous = Join-Path $artifacts $name
         if (Test-Path -LiteralPath $previous) { Remove-Item -LiteralPath $previous }
     }
@@ -67,10 +67,10 @@ try {
     $executable = $null
     $executableHash = $null
     if ($BuildExecutable) {
-        $arguments = @('run', 'tauri', 'build', '--no-bundle', '--config', 'src-tauri/ci.conf.json', '--', '--locked')
+        $arguments = @('scripts/Build-Release.py', '--no-bundle', '--config', 'src-tauri/ci.conf.json', '--', '--locked')
         if ($Offline) { $arguments += '--offline' }
-        Run 'bun' $arguments
-        $executable = Join-Path $artifacts 'WatchBridge.exe'
+        Run 'python' $arguments
+        $executable = Join-Path $artifacts 'CYBER-WATCH-Installateur.exe'
         Copy-Item -LiteralPath (Join-Path $target 'release/iloader.exe') -Destination $executable
         $executableHash = Hash $executable
     }
@@ -88,7 +88,7 @@ try {
         licenseReview = 'pending-signing-dependency-clarification; see LICENSES.zip'
         licensesSha256 = Hash (Join-Path $artifacts 'LICENSES.zip')
         rustSuites = $(if ($SkipTests) { 'not run (build-only)' } else { 'iloader and isideload unit tests passed' })
-        executable = $(if ($BuildExecutable) { 'WatchBridge.exe' } else { $null })
+        executable = $(if ($BuildExecutable) { 'CYBER-WATCH-Installateur.exe' } else { $null })
         executableSha256 = $executableHash
     }
     $report = Join-Path $artifacts 'BUILD.json'
@@ -97,7 +97,7 @@ try {
         ((Hash $report) + '  BUILD.json')
         ((Hash (Join-Path $artifacts 'LICENSES.zip')) + '  LICENSES.zip')
     )
-    if ($BuildExecutable) { $checksums += $executableHash + '  WatchBridge.exe' }
+    if ($BuildExecutable) { $checksums += $executableHash + '  CYBER-WATCH-Installateur.exe' }
     $checksums | Set-Content -LiteralPath (Join-Path $artifacts 'SHA256SUMS.txt') -Encoding ascii
     Write-Output "Build checks passed. Report: $report"
     if ($BuildExecutable) { Write-Output "Executable: $executable (SHA-256: $executableHash)" }

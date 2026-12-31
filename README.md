@@ -1,181 +1,184 @@
 <div align="center">
 
-<img src="public/watchbridge.svg" width="104" alt="WatchBridge" />
+<img src="docs/images/logo.png" width="112" alt="Logo CYBER WATCH" />
 
-# WatchBridge
+# CYBER WATCH Installateur
 
-**Set up Apple Watch developer mode and install Watch Companion apps on your Watch — on Windows, macOS (no Xcode) or Linux.**
+**Installez vos apps (fichiers IPA) sur iPhone, iPad et Apple Watch depuis Windows, sans Mac ni Xcode.**
 
-[English](README.md) · [简体中文](README.zh-CN.md) · [한국어](README.ko.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português](README.pt.md)
+**Français** · [English](README.en.md)
 
-[![Build Windows](https://img.shields.io/github/actions/workflow/status/AdminZachary/WatchBridge/windows.yml?branch=main&label=windows&logo=github)](https://github.com/AdminZachary/WatchBridge/actions/workflows/windows.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%C2%B7%20macOS%2011%2B%20%C2%B7%20Linux-0078D4)
-![Status](https://img.shields.io/badge/hardware%20validated-2026--11--12-brightgreen)
-![Version](https://img.shields.io/badge/version-0.1.9-blue)
+[![Windows](https://github.com/Carlitack/cyberwatch-installer/actions/workflows/windows.yml/badge.svg)](https://github.com/Carlitack/cyberwatch-installer/actions/workflows/windows.yml)
+[![Licence MIT](https://img.shields.io/badge/licence-MIT-orange.svg)](LICENSE)
+![Windows 10 et 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4)
 
+<img src="docs/images/ecran.png" width="820" alt="Fenêtre de CYBER WATCH Installateur" />
 
 </div>
 
 > [!IMPORTANT]
-> WatchBridge is an independent community derivative of [AndreySemjonov's iLoader fork](https://github.com/AndreySemjonov/iloader); the upstream project is [nab138/iLoader](https://github.com/nab138/iloader).
-> It is **not an official version of Apple or of any upstream project, and implies no endorsement**. Please report problems to this repository, not upstream.
+> Projet indépendant, basé sur [WatchBridge](https://github.com/AdminZachary/WatchBridge) et
+> [iLoader](https://github.com/nab138/iloader). Ce n'est une version officielle ni d'Apple ni de ces projets.
+> Signalez les problèmes [ici](https://github.com/Carlitack/cyberwatch-installer/issues), pas chez eux.
 
-> [!NOTE]
-> The full flow has been exercised on physical devices:
-> developer-mode preparation → signing → phone install → watch install → app launch.
+## Ce que fait le programme
 
-## What it is
+- **iPhone, iPad, Apple Watch** : installe une app iPhone ou iPad, ou une app iPhone avec sa partie Apple Watch.
+- **Compte Apple gratuit** : signe l'app avec votre propre compte.
+- **Mode développeur de la montre** : fait apparaître le réglage. C'est toujours vous qui l'activez.
+- **Connexion plus solide** : si un serveur de connexion est en panne, le suivant prend le relais.
+  Un mot de passe refusé n'est jamais renvoyé.
+- **Renouvellement en Wi-Fi** : peut signer à nouveau une app iPhone avant la fin des 7 jours.
+- **Français et anglais complets.** Les autres langues viennent d'iLoader et sont partielles.
 
-Installing a self-signed iOS app on Windows (SideStore and the like) takes three things: an Apple ID signature, registering the target device as a development device, and enabling developer mode on the device. The official toolchain is Xcode, which only runs on macOS. This app fills that gap: it brings the whole workflow for enabling developer mode on the Watch and installing apps onto it to Windows, macOS and Linux.
+L'app CYBER WATCH n'est pas fournie : vous choisissez votre propre fichier IPA.
 
-## Features
+## Installation
 
-| | Feature | Details |
-|---|---|---|
-| 🛠 | **Developer mode preparation** | Pair the Watch → request the switch → read back the state. Only `action 0` is sent; **enabling, restarting and confirming are always done by you on the Watch** |
-| 📦 | **Companion installation** | Verifies the IPA contains both the iPhone host and `Watch/*.app`, re-signs it, installs on the phone, then installs the Watch app |
-| 📶 | **Wi-Fi / RSD** | Set up Wi-Fi once over USB, then install and renew wirelessly; developer-mode preparation still requires USB |
-| ♻️ | **Automatic renewal** | Re-signs before the 7-day expiry, with tray controls and optional start at login |
-| 🔐 | **Account and certificates** | Apple ID sign-in (device identity via anisette), certificate inspection/revocation, App ID management, keyring support |
-| 🔗 | **Pairing file** | Import/export pairing files, repair Wi-Fi pairing |
-| 🌍 | **Localized UI** | 28 languages, including Simplified and Traditional Chinese |
+### 1. Préparer le PC
 
-## How it works
+1. Installez [Appareils Apple](https://apps.microsoft.com/detail/9np83lwlpz9k) (Microsoft Store) ou iTunes.
+2. Téléchargez le ZIP depuis la [dernière version](https://github.com/Carlitack/cyberwatch-installer/releases/latest)
+   et décompressez-le.
+3. Fermez iLoader, Sidelight, WatchBridge et les outils semblables.
 
-```text
-① Connect the paired iPhone over USB   ② Pair the Watch, confirm trust on it
-   Select the device                      Request the Developer Mode switch
-   ↓                                      ↓
-   Enable it on the Watch → restart → confirm → click "Check again"
-   ↓
-③ Sign in with Apple ID → pick the original IPA → sign and install
-   ↓
-   Open the app on the Watch yourself and confirm it launches
-```
+### 2. Installer l'app
 
-> [!NOTE]
-> The program does **not** enable developer mode, restart the Watch, or confirm trust for you. Trust records exist only in memory; restarting the program requires a new session.
+1. Branchez l'iPhone ou l'iPad en USB, déverrouillez-le et touchez **Se fier**.
+2. Ouvrez `CYBER-WATCH-Installateur.exe`. Le programme n'est pas signé : si Windows affiche un écran bleu, cliquez sur
+   **Informations complémentaires**, puis **Exécuter quand même**.
+3. Choisissez l'appareil et connectez-vous à votre compte Apple.
+4. Choisissez votre fichier IPA, puis **Signer et installer**.
+5. Sur l'appareil, activez si besoin **Réglages → Confidentialité et sécurité → Mode développeur**, puis approuvez votre
+   compte dans **Réglages → Général → VPN et gestion de l'appareil**.
 
-## Requirements
+### 3. Avec une Apple Watch
 
-**Windows**
+Avant l'installation, une seule fois par montre :
 
-- Windows 10 22H2 / Windows 11 (x86_64)
-- **Apple Mobile Device Service**: shipped with [iTunes](https://www.apple.com/itunes/) or the [Apple Devices app](https://apps.microsoft.com/detail/9np83lwlpz9k) from the Microsoft Store. Without it neither USB nor Wi-Fi works
-- WebView2 runtime (built into Windows 11)
+1. Gardez la montre déverrouillée, à côté de l'iPhone branché en USB.
+2. Cliquez sur **Jumeler la montre** et acceptez sur la montre.
+3. Cliquez sur **Afficher l'interrupteur du mode développeur**, activez-le sur la montre, puis redémarrez-la.
+4. Cliquez sur **Vérifier à nouveau**, puis installez l'app.
 
-**macOS**
+## Vérifier le téléchargement
 
-- macOS 11 or newer (native on Apple Silicon, Intel works too)
-- No driver install: the build uses the system `usbmuxd`
-- No Xcode: the DMG runs as is; building from source only needs the Xcode command line tools
-
-**Linux**
-
-- The system `usbmuxd` daemon running (package `usbmuxd`; no other driver)
-- At runtime: WebKitGTK 4.1 and a Secret Service keyring (e.g. GNOME Keyring), plus
-  xdg-desktop-portal for the file picker (the last two ship with GNOME and KDE)
-- Packages: `.deb` / `.rpm` from the Linux build artifact; build with `./scripts/Build-Linux.sh --build-executable`
-
-**All**
-
-- An iPhone already paired with the target Watch; preparation requires a cable
-
-## Install and run
-
-**Windows**: download `watchbridge-windows.zip` from [Releases](https://github.com/AdminZachary/WatchBridge/releases/latest), extract it and run `WatchBridge.exe`.
-
-**macOS**: download the DMG for your architecture (`arm64` for Apple Silicon, `x86_64` for Intel) and drag `WatchBridge.app` into Applications. The first launch is blocked by Gatekeeper; allow it once in **System Settings → Privacy & Security → Open Anyway**.
-
-**Linux**: install the `.deb` or `.rpm` from the Linux build artifact (`sudo dnf install ./WatchBridge-*.rpm` / `sudo apt install ./WatchBridge_*.deb`), run `sudo systemctl enable --now usbmuxd`, then start `watchbridge`.
-
-The Windows archive contains:
-
-| File | Contents |
-|---|---|
-| `WatchBridge.exe` | The application, **unsigned**; SmartScreen will warn on first run |
-| `BUILD.json` | Source commit, whether the tree was dirty, lockfile hashes, toolchain versions, SHA-256 of the exe |
-| `SHA256SUMS.txt` | Checksums of the files above |
-| `LICENSES.zip` | Third-party license texts plus a dependency inventory (`inventory.json`) |
-
-## Build from source
-
-Dependencies and the full procedure are in [BUILDING.md](BUILDING.md). GitHub Actions compiles the app, runs the `iloader` and `isideload` Rust unit tests, and produces the artifact above.
+Comparez le résultat avec `SHA256SUMS.txt`, fourni dans le ZIP :
 
 ```powershell
-# Frontend only
-bun install --frozen-lockfile --ignore-scripts
-bun run build
-
-# Full Windows build (tests + exe + checksum files)
-.\scripts\Build-Windows.ps1 -BuildExecutable
+Get-FileHash .\CYBER-WATCH-Installateur.exe -Algorithm SHA256
 ```
 
-Add `-SkipTests` for a faster local build without tests. The build must be native Windows + MSVC; cross-compiling is not supported.
+## Vos données
 
-## Compatibility and known limits
+- Votre mot de passe sert à la connexion à Apple. Il n'est enregistré que si vous cochez **Enregistrer les identifiants**,
+  dans le Gestionnaire d'identification de Windows.
+- La connexion passe aussi par un serveur « anisette » public, tenu par un tiers (StikStore, iLoader, Jkcoxson ou SideStore).
+  Il fournit les données d'identification d'appareil qu'Apple exige. Vous pouvez choisir le vôtre dans les réglages.
+- Si iLoader ou WatchBridge a déjà créé une clé de signature pour ce compte sur ce PC, elle est réutilisée pour ne pas
+  demander un certificat de plus. Leurs données ne sont pas modifiées.
+- Relisez toujours les journaux avant de les partager.
 
-| Limit | Details |
+Un compte Apple secondaire est conseillé pour ce genre d'outil.
+
+## Limites
+
+| Limite | Détail |
 |---|---|
-| **One Watch** | If an iPhone has several paired Watches, preparation refuses instead of guessing. The forwarding protocol has no "target this Watch" parameter, and acting on the wrong Watch is worse than failing |
-| **No Watch-only packages** | The original IPA must contain both the iPhone host and `Watch/*.app` |
-| **App Group** | Apps that require a Watch App Group may still be affected by upstream skipping that association |
-| **OS versions** | The Watch-side flow comes from xtool's experimental implementation; each iOS/watchOS combination needs device testing |
-| **Unofficial tool** | No jailbreak, no bypassing Apple signatures, no forged certificates |
+| **7 jours** | Avec un compte gratuit, l'app doit être signée à nouveau chaque semaine |
+| **3 apps** | Apple limite un compte gratuit à 3 apps installées par appareil |
+| **iPad** | Une app avec partie Apple Watch ne s'installe pas sur iPad : utilisez un IPA sans cette partie |
+| **Montre seule** | Un paquet sans app iPhone n'est pas pris en charge |
+| **Une montre** | La préparation s'arrête si plusieurs montres sont jumelées, pour ne pas agir sur la mauvaise |
+| **Windows seulement** | WatchBridge propose aussi des versions macOS et Linux |
 
-## FAQ
+### Ce qui a été testé
+
+| Cas | État |
+|---|---|
+| iPhone 17 Pro Max (iOS 27.0) + Apple Watch, en USB | Installation réussie avec la version 1.0.1 |
+| iPhone seul et iPad | Corrigé dans la 1.1.0, **pas encore essayé sur un vrai appareil** |
+
+Vos retours sont utiles : [ouvrez un ticket](https://github.com/Carlitack/cyberwatch-installer/issues).
+
+## Problèmes fréquents
 
 <details>
-<summary><b><code>fail to connect to usbmuxd device socket: io error</code></b></summary>
+<summary><b>L'appareil n'apparaît pas</b></summary>
 
-On Windows, usbmuxd is provided by Apple Mobile Device Service and listens on `127.0.0.1:27015`. This error means nothing is answering on that port — usually the service is missing or stopped.
+Déverrouillez-le, touchez « Se fier », essayez un autre câble (certains ne font que charger) et branchez-le directement au PC.
+Ouvrez une fois « Appareils Apple », puis vérifiez que cette commande répond `True` :
 
 ```powershell
-Get-Service "Apple Mobile Device Service"      # should exist and be Running
-Test-NetConnection 127.0.0.1 -Port 27015       # should be True
-$env:USBMUXD_SOCKET_ADDRESS                    # should be empty
+Test-NetConnection 127.0.0.1 -Port 27015 -InformationLevel Quiet
 ```
-
-If the service does not exist, install iTunes or the Apple Devices app. If the address was overridden, remove that environment variable. The program **does not bundle** usbmuxd; it relies entirely on Apple's driver and service.
 </details>
 
 <details>
-<summary><b>"Cannot read Watch information"</b></summary>
+<summary><b>Apple refuse la connexion (-20970 ou -29004)</b></summary>
 
-Older builds asked the iPhone's pairing registry for the Watch name before pairing; on recent iOS versions that query returns nothing. The current build establishes trust with the Watch first and reads its identity from the Watch's own session. If it still fails, open "Settings and logs → View logs" and check the `kind=` value of `watch step failed`: `timed out` means the Watch did not answer, while `NotFound` / `UnexpectedResponse` indicate a protocol difference.
+Le mot de passe n'est probablement pas en cause : Apple refuse la façon dont le programme se présente.
+N'insistez pas, prenez la dernière version.
 </details>
 
 <details>
-<summary><b>"Multiple paired Watches found"</b></summary>
+<summary><b>Adresse ou mot de passe refusé (-20101 ou -22406)</b></summary>
 
-See the one-Watch limit above. Confirm the target Watch in the iPhone's Watch app; powering the other Watch off or moving it away does **not** remove it from the pairing registry.
+Cochez « Afficher le mot de passe » et relisez-le. C'est celui du compte Apple, pas le code de l'iPhone.
+N'enchaînez pas les essais : Apple peut bloquer le compte.
 </details>
 
-## Contributing
+<details>
+<summary><b>Nombre maximum de certificats atteint</b></summary>
 
-- Contribution rules: [CONTRIBUTING.md](CONTRIBUTING.md)
-- Upstream explicitly forbids AI-generated contributions, so **this repository never sends PRs upstream**. Keep changes in this fork
-- Never attach Apple IDs, passwords, certificate private keys, pairing records or unredacted device logs
+Révoquer un certificat empêche les apps signées avec lui de fonctionner. N'en révoquez un que si vous ne vous en servez plus.
+</details>
 
-## License and credits
+<details>
+<summary><b>L'app ne s'ouvre plus</b></summary>
 
-The project code is released under MIT ([LICENSE](LICENSE)); branding conditions are in [LICENSE-BRANDING](LICENSE-BRANDING).
+Les 7 jours sont sans doute passés. Réinstallez le même IPA avec le même compte, sans supprimer l'app, pour garder ses données.
+</details>
 
-> The signing library in the dependency chain (`apple-codesign-quick` from `apple-crates`) declares no license; its terms are still being clarified. See [docs/LICENSE_REVIEW.md](docs/LICENSE_REVIEW.md).
+## Défauts corrigés
 
-Sources and attribution: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), [vendor/isideload/PROVENANCE.md](vendor/isideload/PROVENANCE.md).
+La liste complète est dans le [CHANGELOG](CHANGELOG.md). Les principaux :
 
-| Source | Contribution |
+- iPad et iPhone sans montre : l'installation USB n'exige plus le service Apple Watch.
+- Les apps sans partie Apple Watch ne sont plus refusées.
+- Connexion Apple refusée depuis fin décembre 2026 (-20970).
+- Un refus du programme n'est plus présenté comme un mot de passe faux.
+- Les serveurs de connexion ne sont plus interrogés chaque minute une fois prêts.
+
+## Compiler
+
+Voir [docs/BUILDING.md](docs/BUILDING.md).
+
+## Crédits
+
+Ce programme existe grâce à leur travail. L'historique complet de WatchBridge et d'iLoader est conservé dans ce dépôt.
+
+| Projet | Apport |
 |---|---|
-| [nab138/iLoader](https://github.com/nab138/iloader) | Original application, signing and installation pipeline |
-| [AndreySemjonov/iloader](https://github.com/AndreySemjonov/iloader) | This repository's starting point: Wi-Fi/RSD and automatic renewal |
-| [oacevedo/xtool](https://github.com/oacevedo/xtool/tree/feat/experimental-watchos) | Watch developer-mode preparation flow (rewritten natively in Rust here, no Python) |
-| Data_C0re_ (Rzbck) | Watch Companion signing, registration and installation |
-| idevice / isideload and their upstream authors | Device communication and signing implementation |
+| [WatchBridge](https://github.com/AdminZachary/WatchBridge), AdminZachary | La base directe : préparation de la montre, écran, installation |
+| [iLoader](https://github.com/nab138/iloader) et [isideload](https://github.com/nab138/isideload), nab138 | L'application d'origine, la connexion Apple et la signature |
+| [Fork d'iLoader](https://github.com/AndreySemjonov/iloader), AndreySemjonov | Wi-Fi, RSD et renouvellement automatique |
+| [iloader-watch-companion](https://github.com/Rzbck/iloader-watch-companion), Data_C0re_ (Rzbck) | Signature et installation des apps Apple Watch |
+| [xtool](https://github.com/oacevedo/xtool/tree/feat/experimental-watchos), oacevedo et Kabir Oberai | La méthode du mode développeur de la montre |
+| [idevice](https://github.com/jkcoxson/idevice), jkcoxson | La communication avec les appareils Apple |
+| [apple-crates](https://github.com/nab138/apple-crates), Dadoum et nab138 | La signature du code |
+| [pymobiledevice3](https://github.com/doronz88/pymobiledevice3), doronz88 | Référence technique, non incluse |
 
-## Disclaimer
+Adaptation : [Carlitack](https://github.com/Carlitack), avec l'aide de Claude (Anthropic) pour le code.
 
-This project is not affiliated with Apple Inc. Apple, iPhone and Apple Watch are trademarks of Apple Inc.
+## Licence
 
-For learning, research and personal development only; users are responsible for confirming the laws of their jurisdiction and the license terms of the apps they install. The authors accept no liability for device damage, data loss, account restrictions or certificate revocation.
+Code sous [licence MIT](LICENSE). Le nom et les logos d'iLoader suivent [LICENSE-BRANDING](LICENSE-BRANDING).
+Détails dans [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+> [!NOTE]
+> La bibliothèque de signature `apple-codesign-quick`, utilisée aussi par iLoader et WatchBridge, n'indique pas de licence.
+> Voir [docs/LICENSE_REVIEW.md](docs/LICENSE_REVIEW.md).
+
+Apple, iPhone, iPad et Apple Watch sont des marques d'Apple Inc. Ce programme ne contourne pas la signature d'Apple et ne
+nécessite pas de jailbreak. N'installez que des apps que vous avez le droit d'utiliser. Fourni sans garantie.

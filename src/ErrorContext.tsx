@@ -159,7 +159,7 @@ export const ErrorProvider: React.FC<{ children: React.ReactNode }> = ({
                       <span
                         onClick={() =>
                           openUrl(
-                            "https://github.com/AdminZachary/WatchBridge/issues",
+                            "https://github.com/Carlitack/cyberwatch-installer/issues",
                           )
                         }
                         role="link"

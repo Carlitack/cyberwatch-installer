@@ -1,6 +1,7 @@
 use std::{future::Future, sync::Arc};
 
 mod noninteractive;
+mod resync;
 pub use noninteractive::NoninteractiveLoginError;
 
 use crate::{
@@ -126,20 +127,6 @@ struct SmsSecurityCode {
     security_code_cooldown: bool,
 }
 
-/// Extracts the resync SIM (base64 `X-Apple-I-MD-DATA`) from a GSA response that
-/// demands an anisette resync (`Status.hsc == 434`); `None` otherwise.
-fn resync_sim(resp: &plist::Dictionary) -> Option<String> {
-    let status = resp.get("Status")?.as_dictionary()?;
-    if status.get("hsc").and_then(plist::Value::as_signed_integer) != Some(434) {
-        return None;
-    }
-    match status.get("X-Apple-I-MD-DATA")? {
-        plist::Value::Data(d) => Some(BASE64_STANDARD.encode(d)),
-        plist::Value::String(s) => Some(s.clone()),
-        _ => None,
-    }
-}
-
 impl AppleAccount {
     /// Create a new AppleAccountBuilder with the given email
     ///
@@ -175,8 +162,13 @@ impl AppleAccount {
             .await
             .context("Failed to get anisette client info")?;
 
-        let grandslam_client =
-            GrandSlam::new(client_info, fallback_client_identity, debug, proxy_url.clone()).await?;
+        let grandslam_client = GrandSlam::new(
+            client_info,
+            fallback_client_identity,
+            debug,
+            proxy_url.clone(),
+        )
+        .await?;
 
         Ok(AppleAccount {
             email: email.to_string(),
@@ -246,7 +238,7 @@ impl AppleAccount {
         C: Fn(TwoFactorCallbackParams) -> Fut + Send + Sync,
         Fut: Future<Output = Result<TwoFactorCallbackResponse, Report>>,
     {
-        info!("Logging in to Apple ID: {}", censor_email(&self.email));
+        info!("Logging in to Apple ID");
         if self.debug {
             warn!("Debug mode enabled: this is a security risk!");
         }
@@ -522,8 +514,7 @@ impl AppleAccount {
             .context("Failed to read trusted device 2FA response text")?;
 
         let plist: Dictionary = plist::from_bytes(res.as_bytes())
-            .context("Failed to parse trusted device response plist")
-            .attach_with(|| res.clone())?;
+            .context("Failed to parse trusted device response plist")?;
         let res = plist
             .check_grandslam_error()
             .context("Trusted device 2FA rejected");
@@ -534,7 +525,7 @@ impl AppleAccount {
                         &SideloadError::AuthWithMessage(code, ref message) => match code {
                             // Incorrect Verification Code, let the user try again
                             -21669 => {
-                                warn!("{} - {}", code, message);
+                                warn!("Verification failed ({code})");
                                 self.last_error = format!("{} - {}", code, message).into();
 
                                 return Ok(LoginState::NeedsDevice2FAVerification);
@@ -622,7 +613,7 @@ impl AppleAccount {
             }
             SmsSendOutcome::ServiceError(error) => {
                 if error.code == "-28248" {
-                    warn!("{} - {}", error.title, error.message);
+                    warn!("SMS verification failed");
                     self.last_error = format!("{} - {}", error.title, error.message).into();
                     return Ok(LoginState::NeedsUnknown2FA);
                 }
@@ -631,7 +622,7 @@ impl AppleAccount {
                     // Apple refused to send a new SMS, but the last code sent is
                     // still valid: keep the selected number and let the user
                     // enter it without triggering another send.
-                    warn!("{} - {}", error.title, error.message);
+                    warn!("SMS verification failed");
                     self.last_error = format!("{} - {}", error.title, error.message).into();
                     return Ok(LoginState::NeedsSMS2FAVerification(id));
                 }
@@ -680,12 +671,12 @@ impl AppleAccount {
             .await
             .context("Failed to read SMS 2FA error response text")?;
         if !status.is_success() {
-            // try to parse as json, if it fails, just bail with the text
+            // Keep the HTTP status if the response is not a service error.
             let error = Self::parse_sms_error(text, status.as_u16())?;
 
             if error.code == "-21669" {
                 // Incorrect Verification Code, let the user try again
-                warn!("{} - {}", error.title, error.message);
+                warn!("SMS verification failed");
                 self.last_error = format!("{} - {}", error.title, error.message).into();
                 return Ok(LoginState::NeedsSMS2FAVerification(id));
             }
@@ -739,11 +730,7 @@ impl AppleAccount {
             ));
         }
 
-        bail!(
-            "SMS 2FA request failed with http status {}: {}",
-            status,
-            text
-        );
+        bail!("SMS 2FA request failed with http status {}", status);
     }
 
     fn parse_sms_service_error(text: &str) -> Option<SMSTwoFactorError> {
@@ -770,13 +757,8 @@ impl AppleAccount {
     }
 
     fn parse_sms_error(text: String, status: u16) -> Result<SMSTwoFactorError, Report> {
-        Self::parse_sms_service_error(&text).ok_or_else(|| {
-            report!(
-                "SMS 2FA code submission failed with http status {}: {}",
-                status,
-                text
-            )
-        })
+        Self::parse_sms_service_error(&text)
+            .ok_or_else(|| report!("SMS 2FA code submission failed with http status {}", status))
     }
 
     /// Refresh the trusted phone numbers, tolerating failure: the trusted-device
@@ -819,25 +801,23 @@ impl AppleAccount {
             let numbers: Vec<TrustedNumber> = serde_json::from_value(numbers.clone())
                 .context("Failed to parse trusted phone numbers")?;
             debug!(
-                "Retrieved {} trusted phone numbers (status {}): {:?}",
+                "Retrieved {} trusted phone numbers (status {})",
                 numbers.len(),
-                status,
-                numbers
+                status
             );
             return Ok(numbers);
         }
 
         bail!(
-            "Failed to retrieve trusted phone numbers (status {}): {}",
-            status,
-            text
+            "Failed to retrieve trusted phone numbers (status {})",
+            status
         );
     }
 
     fn select_number(&self, selected_number_id: u32) -> Result<LoginState, Report> {
         let numbers = self.trusted_phone_numbers.clone().unwrap_or_default();
         if let Some(number) = numbers.iter().find(|n| n.id == selected_number_id) {
-            debug!("Selected trusted number: {}", number.number_with_dial_code);
+            debug!("Selected trusted number");
             return Ok(LoginState::NeedsSMS2FA(number.id));
         }
         bail!("Selected trusted number ID not found in trusted numbers");
@@ -871,6 +851,36 @@ impl AppleAccount {
         Ok(headers)
     }
 
+    async fn send_init_request(
+        &mut self,
+        gs_service_url: &str,
+        cpd: &Dictionary,
+        a_pub: &[u8],
+    ) -> Result<Dictionary, Report> {
+        debug!("Sending initial login request");
+        let req1 = plist!(dict {
+            "Header": {
+                "Version": "1.0.1"
+            },
+            "Request": {
+                "A2k": a_pub, // A2k = client public ephemeral
+                "cpd": cpd.clone(), // cpd = client provided data
+                "o": "init", // o = operation
+                "ps": [ // ps = protocols supported
+                    "s2k", // password sent as sha256
+                    "s2k_fo" // password sent as utf8 hex string of sha256
+                ],
+                "u": self.email.clone(), // u = username
+            }
+        });
+
+        Ok(self
+            .grandslam_client
+            .plist_request(gs_service_url, &req1, None, self.err_429_retries)
+            .await
+            .context("Failed to send initial login request")?)
+    }
+
     async fn login_inner(&mut self, password: &str) -> Result<LoginState, Report> {
         let anisette_data = self
             .anisette_generator
@@ -879,7 +889,6 @@ impl AppleAccount {
             .context("Failed to get anisette data for login")?;
 
         let gs_service_url = self.grandslam_client.get_url("gsService")?;
-        debug!("GrandSlam service URL: {}", gs_service_url);
 
         let mut cpd = anisette_data.get_client_provided_data();
 
@@ -887,25 +896,29 @@ impl AppleAccount {
         let a: Vec<u8> = (0..32).map(|_| rand::random::<u8>()).collect();
         let a_pub = srp_client.compute_public_ephemeral(&a);
 
-        let mut raw_response = self
+        tracing::info!(target: "watchbridge_auth", "GrandSlam initial request");
+        let mut raw = self
             .send_init_request(&gs_service_url, &cpd, &a_pub)
             .await?;
-        if let Some(sim) = resync_sim(&raw_response) {
-            debug!("Anisette resync required (hsc 434); syncing then retrying init");
+        // Only an explicit sync challenge can trigger this single retry.
+        if let Some(sim) = resync::challenge(&raw) {
+            tracing::info!(target: "watchbridge_auth", "Anisette resync requested");
             cpd = self
                 .anisette_generator
                 .resync(&sim)
                 .await
                 .context("Anisette resync failed")?
                 .get_client_provided_data();
-            raw_response = self
+            raw = self
                 .send_init_request(&gs_service_url, &cpd, &a_pub)
-                .await?;
+                .await
+                .context("Failed to send resynced init request")?;
         }
-        let response = raw_response
-            .check_grandslam_error()
+        let response = raw.check_grandslam_error()
+            .inspect_err(|_| tracing::info!(target: "watchbridge_auth", "GrandSlam initial request rejected"))
             .context("GrandSlam error during initial login request")?;
 
+        tracing::info!(target: "watchbridge_auth", "GrandSlam initial request accepted");
         debug!("Login step 1 completed");
 
         let salt = response
@@ -964,12 +977,17 @@ impl AppleAccount {
 
         debug!("Sending proof login request");
 
-        let mut close_headers = HeaderMap::new();
-        close_headers.insert("Connection", HeaderValue::from_static("close"));
+        let mut proof_headers = HeaderMap::new();
+        proof_headers.insert("Connection", HeaderValue::from_static("close"));
 
         let response2 = self
             .grandslam_client
-            .plist_request(&gs_service_url, &req2, Some(close_headers), self.err_429_retries)
+            .plist_request(
+                &gs_service_url,
+                &req2,
+                Some(proof_headers),
+                self.err_429_retries,
+            )
             .await
             .context("Failed to send proof login request")?
             .check_grandslam_error()
@@ -1032,36 +1050,6 @@ impl AppleAccount {
         }
 
         Ok(LoginState::LoggedIn)
-    }
-
-    async fn send_init_request(
-        &mut self,
-        gs_service_url: &str,
-        cpd: &Dictionary,
-        a_pub: &[u8],
-    ) -> Result<Dictionary, Report> {
-        debug!("Sending initial login request");
-        let req1 = plist!(dict {
-            "Header": {
-                "Version": "1.0.1"
-            },
-            "Request": {
-                "A2k": a_pub, // A2k = client public ephemeral
-                "cpd": cpd.clone(), // cpd = client provided data
-                "o": "init", // o = operation
-                "ps": [ // ps = protocols supported
-                    "s2k", // password sent as sha256
-                    "s2k_fo" // password sent as utf8 hex string of sha256
-                ],
-                "u": self.email.clone(), // u = username
-            }
-        });
-
-        Ok(self
-            .grandslam_client
-            .plist_request(gs_service_url, &req1, None, self.err_429_retries)
-            .await
-            .context("Failed to send initial login request")?)
     }
 
     pub async fn get_app_token(&mut self, app: &str) -> Result<AppToken, Report> {
@@ -1250,54 +1238,4 @@ pub struct AppToken {
     pub token: String,
     pub duration: u64,
     pub expiry: u64,
-}
-
-fn censor_email(email: &str) -> String {
-    if std::env::var("DEBUG_SENSITIVE").is_ok() {
-        return email.to_string();
-    }
-    if let Some(at_pos) = email.find('@') {
-        let (local, domain) = email.split_at(at_pos);
-        if local.len() <= 2 {
-            format!("{}***{}", &local[0..1], &domain)
-        } else {
-            format!(
-                "{}***{}{}",
-                &local[0..1],
-                &local[local.len() - 1..],
-                &domain
-            )
-        }
-    } else {
-        "***".to_string()
-    }
-}
-
-#[cfg(test)]
-mod resync_tests {
-    use super::*;
-
-    fn reply(hsc: i64, data: Option<plist::Value>) -> Dictionary {
-        let mut status = Dictionary::new();
-        status.insert("hsc".into(), plist::Value::Integer(hsc.into()));
-        if let Some(data) = data {
-            status.insert("X-Apple-I-MD-DATA".into(), data);
-        }
-        let mut reply = Dictionary::new();
-        reply.insert("Status".into(), plist::Value::Dictionary(status));
-        reply
-    }
-
-    #[test]
-    fn only_code_434_with_data_asks_for_a_resync() {
-        let bytes = || Some(plist::Value::Data(b"sim".to_vec()));
-        assert_eq!(resync_sim(&reply(434, bytes())).as_deref(), Some("c2lt"));
-        assert_eq!(
-            resync_sim(&reply(434, Some("c2lt".into()))).as_deref(),
-            Some("c2lt")
-        );
-        assert_eq!(resync_sim(&reply(200, bytes())), None);
-        assert_eq!(resync_sim(&reply(434, None)), None);
-        assert_eq!(resync_sim(&Dictionary::new()), None);
-    }
 }
