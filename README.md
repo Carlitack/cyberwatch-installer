@@ -98,8 +98,7 @@ Un compte Apple secondaire est conseillé pour ce genre d'outil.
 
 | Cas | État |
 |---|---|
-| iPhone 17 Pro Max (iOS 27.0) + Apple Watch, en USB | Installation réussie avec la version 1.0.1 |
-| Version 1.2.0 | Tests automatiques et signature de 3 vraies apps vérifiée. **Pas encore essayée sur un vrai appareil** |
+| iPhone 17 Pro Max (iOS 27.0) + Apple Watch, en USB | Connexion et installation réussies avec la version 1.2.1, le 1er janvier 2027 |
 | iPad, iPod touch, iPhone sans montre, autres versions d'iOS | **Pas encore essayé sur un vrai appareil** |
 
 Vos retours sont utiles : [ouvrez un ticket](https://github.com/Carlitack/cyberwatch-installer/issues).
@@ -171,7 +170,7 @@ La liste complète est dans le [CHANGELOG](CHANGELOG.md). Les principaux :
 - Extensions récentes : elles sont maintenant signées.
 - Grosses apps : elles ne sont plus chargées entièrement en mémoire.
 - Pannes d'Apple et VPN : nouvel essai automatique, puis un message clair.
-- Connexion Apple refusée depuis fin décembre 2026 (-20970).
+- Connexion Apple refusée depuis fin décembre 2026, puis de nouveau depuis le 1er janvier 2027 (-20970) : il faut la version 1.2.1.
 - Un refus du programme n'est plus présenté comme un mot de passe faux.
 - Les serveurs de connexion ne sont plus interrogés chaque minute une fois prêts.
 

@@ -47,8 +47,8 @@ No app is included: you provide your own IPA file.
 - On an iPad, or with no paired Watch, the Watch part of an app is left out. Watch-only packages are not supported.
 - IPAs still protected by the App Store cannot work. The app itself decides which iOS version it needs.
 - Preparation stops if several Watches are paired. Windows only.
-- **Tested:** iPhone 17 Pro Max (iOS 27.0) with an Apple Watch over USB, using version 1.0.1.
-  Version 1.2.0, iPad, iPod touch, iPhone without a Watch and other iOS versions have **not been tried on a real device yet**.
+- **Tested:** iPhone 17 Pro Max (iOS 27.0) with an Apple Watch over USB, using version 1.2.1 (1 January 2027).
+  iPad, iPod touch, iPhone without a Watch and other iOS versions have **not been tried on a real device yet**.
 
 ## Credits
 
