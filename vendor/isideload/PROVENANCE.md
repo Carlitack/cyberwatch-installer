@@ -140,3 +140,7 @@ Version 1.2.0:
 - The Watch part is left out on a device that cannot have a Watch, or when none is paired; a stale
   `WKCompanionAppBundleIdentifier` is corrected; files are streamed during upload; the URL bag request checks
   the HTTP status and is retried.
+
+Version 1.2.1:
+
+- Sign-in headers of upstream isideload 1.0.4 (`be83b0a4`), in `auth/grandslam.rs`.

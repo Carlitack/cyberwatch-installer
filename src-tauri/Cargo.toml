@@ -1,6 +1,6 @@
 [package]
 name = "iloader"
-version = "1.2.0"
+version = "1.2.1"
 description = "Installer for iPhone, iPad and Apple Watch apps"
 authors = ["nab138", "AndreySemjonov", "AdminZachary", "Carlitack"]
 edition = "2024"

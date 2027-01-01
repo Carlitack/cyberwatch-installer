@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 1.2.1
+
+- Connexion Apple à nouveau refusée depuis le 1er janvier 2027 (-20970) : reprise du correctif d'isideload 1.0.4.
+
 ## 1.2.0
 
 Un installateur pour tous les appareils, et les pannes les plus signalées par la communauté d'iLoader et de WatchBridge.

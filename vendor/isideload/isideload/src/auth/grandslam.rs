@@ -284,12 +284,16 @@ impl GrandSlam {
             HeaderValue::from_str(&client_info.user_agent)?,
         );
         // Without these, Apple refuses the sign-in before looking at the password (-20970, -29004).
-        headers.insert("X-Apple-Client-App-Name", HeaderValue::from_static("Xcode"));
+        // Values of upstream be83b0a4: since 2027-01-01 Apple rejects the all-zero serial number.
+        headers.insert(
+            "X-Apple-Client-App-Name",
+            HeaderValue::from_static("isideload"),
+        );
         headers.insert(
             "X-Apple-I-Client-Bundle-Id",
-            HeaderValue::from_static("com.apple.dt.Xcode"),
+            HeaderValue::from_static("me.nabdev.isideload"),
         );
-        headers.insert("X-Apple-I-SRL-NO", HeaderValue::from_static("C02000000000"));
+        headers.insert("X-Apple-I-SRL-NO", HeaderValue::from_static("C02000010000"));
         headers.insert(
             "X-Xcode-Version",
             HeaderValue::from_static("27.0 (27A5218g)"),
@@ -298,7 +302,6 @@ impl GrandSlam {
             "X-Apple-App-Info",
             HeaderValue::from_static("com.apple.gs.xcode.auth"),
         );
-        headers.insert("X-Apple-I-SRL-NO", HeaderValue::from_str("C02000000000")?);
         headers.insert(
             reqwest::header::CONNECTION,
             HeaderValue::from_static("close"),
@@ -378,16 +381,16 @@ mod tests {
     use super::*;
 
     #[test]
-    fn every_request_introduces_itself_as_xcode() {
+    fn every_request_uses_the_identity_apple_accepts() {
         let info = AnisetteClientInfo {
             client_info: "<MacBookPro17,1>".into(),
             user_agent: "akd/1.0".into(),
         };
         for sms in [false, true] {
             let headers = GrandSlam::base_headers(&info, sms).unwrap();
-            assert_eq!(headers["X-Apple-Client-App-Name"], "Xcode");
-            assert_eq!(headers["X-Apple-I-Client-Bundle-Id"], "com.apple.dt.Xcode");
-            assert_eq!(headers["X-Apple-I-SRL-NO"], "C02000000000");
+            assert_eq!(headers["X-Apple-Client-App-Name"], "isideload");
+            assert_eq!(headers["X-Apple-I-Client-Bundle-Id"], "me.nabdev.isideload");
+            assert_eq!(headers["X-Apple-I-SRL-NO"], "C02000010000");
         }
     }
 
@@ -425,7 +428,7 @@ mod tests {
 
 #[cfg(test)]
 #[test]
-fn shared_metadata_matches_client_data() {
+fn client_data_and_headers_match_upstream() {
     let client = AnisetteClientInfo {
         client_info: "test".into(),
         user_agent: "test".into(),
@@ -434,10 +437,9 @@ fn shared_metadata_matches_client_data() {
         crate::anisette::AnisetteData::for_certificate_policy_tests().get_client_provided_data();
     for sms in [false, true] {
         let h = GrandSlam::base_headers(&client, sms).unwrap();
-        assert_eq!(
-            cpd["capp"].as_string(),
-            h["X-Apple-Client-App-Name"].to_str().ok()
-        );
+        // As upstream: only the headers changed, the signed client data still says Xcode.
+        assert_eq!(cpd["capp"].as_string(), Some("Xcode"));
+        assert_eq!(h["X-Apple-Client-App-Name"], "isideload");
         assert!(h.contains_key("X-Apple-I-Client-Bundle-Id"));
         assert!(h.contains_key("X-Apple-I-SRL-NO"));
         assert_eq!(
